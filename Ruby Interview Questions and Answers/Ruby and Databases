@@ -1,0 +1,248 @@
+98. How do you establish a connection with a relational database in Ruby?
+
+Definition
+
+Establishing a database connection in Ruby means linking your Ruby code to a relational database (like MySQL, PostgreSQL, or SQLite) so that you can perform operations such as querying, inserting, updating, and deleting records.
+
+🔹 Explanation
+
+Ruby connects to databases using database adapters (gems like pg for PostgreSQL, mysql2 for MySQL, or sqlite3 for SQLite).
+
+You usually:
+
+Install the correct gem for your database.
+
+Use require to load the gem.
+
+Use the gem’s API (like PG.connect for PostgreSQL or Mysql2::Client.new for MySQL) to establish a connection.
+
+Once connected, you can run SQL queries directly.
+
+In Rails, ActiveRecord manages this connection for you via the config/database.yml file.
+
+🔹 Example 1: PostgreSQL Connection in Ruby
+require 'pg'
+
+# Establish connection
+conn = PG.connect(
+  dbname: 'my_database',
+  user: 'my_user',
+  password: 'my_password',
+  host: 'localhost'
+)
+
+# Run a query
+result = conn.exec("SELECT * FROM users;")
+
+# Print results
+result.each do |row|
+  puts row
+end
+
+conn.close
+
+🔹 Example 2: MySQL Connection in Ruby
+require 'mysql2'
+
+# Establish connection
+client = Mysql2::Client.new(
+  host: "localhost",
+  username: "root",
+  password: "mypassword",
+  database: "my_database"
+)
+
+# Run a query
+results = client.query("SELECT * FROM products;")
+
+results.each do |row|
+  puts row
+end
+
+🔹 Example 3: SQLite Connection in Ruby
+require 'sqlite3'
+
+# Establish connection
+db = SQLite3::Database.new "test.db"
+
+# Create a table
+db.execute "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT);"
+
+# Insert a record
+db.execute "INSERT INTO users (name) VALUES ('Alice');"
+
+# Query records
+db.execute("SELECT * FROM users") do |row|
+  puts row.join(" | ")
+end
+
+
+✅ Key Takeaway:
+
+In plain Ruby, use database-specific gems (pg, mysql2, sqlite3).
+
+In Rails, you configure config/database.yml, and ActiveRecord manages the connection automatically.
+
+
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+99. Explain ORM in the context of Ruby.
+
+Definition
+
+ORM (Object-Relational Mapping) is a programming technique that allows developers to interact with a relational database (like MySQL, PostgreSQL, SQLite) using Ruby objects instead of writing raw SQL queries.
+
+🔹 Explanation
+
+In Ruby, the most popular ORM is ActiveRecord (used in Rails).
+
+ORM maps database tables → Ruby classes and table rows → Ruby objects.
+
+Instead of writing:
+
+SELECT * FROM users WHERE id = 1;
+
+
+You can simply write in Ruby:
+
+User.find(1)
+
+
+This reduces the need to manually write SQL, making code cleaner, easier to maintain, and database-independent.
+
+Key Features of ORM (ActiveRecord in Ruby):
+
+Mapping: Each table = class, each column = attribute.
+
+CRUD operations: Methods like .create, .find, .update, .destroy.
+
+Associations: Easily define relationships (has_many, belongs_to).
+
+Migrations: Handle schema changes in Ruby.
+
+🔹 Example (Using ActiveRecord)
+# user.rb (Model)
+class User < ActiveRecord::Base
+end
+
+# Suppose we have a users table with columns: id, name, email
+
+# Create a new user
+user = User.create(name: "Alice", email: "alice@example.com")
+
+# Find a user by ID
+found_user = User.find(1)
+
+# Update a user
+found_user.update(name: "Alice Johnson")
+
+# Delete a user
+found_user.destroy
+
+
+✅ Behind the scenes, ORM (ActiveRecord) translates these method calls into SQL queries and executes them on the database.
+
+🔹 Key Takeaway
+
+ORM = bridge between Ruby objects and database tables.
+
+In Ruby (Rails), ActiveRecord is the ORM.
+
+It makes database operations simpler, readable, and maintainable without writing raw SQL.
+
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+100. What are DB migrations, and how would you manage them in a Ruby context?
+
+Definition
+
+A migration in Ruby on Rails is a Ruby class that defines changes to the database schema (like creating tables, adding columns, renaming fields) in a way that can be versioned and tracked.
+
+Think of migrations as “version control for your database schema”, just like Git is for your code.
+
+🔹 Explanation
+
+Migrations are written in Ruby DSL instead of raw SQL.
+
+They live in the db/migrate/ directory.
+
+Each migration has a timestamp in its filename for order tracking (e.g., 20250904124500_create_users.rb).
+
+You can apply migrations with rails db:migrate and rollback with rails db:rollback.
+
+They keep your database schema consistent across different environments (development, test, production).
+
+Benefits of Migrations:
+
+Readable – Written in Ruby, not SQL.
+
+Reversible – Can rollback changes.
+
+Team-friendly – Shared in codebase.
+
+Database-independent – Works with MySQL, PostgreSQL, SQLite, etc.
+
+🔹 Example (Creating a Migration)
+rails generate migration CreateUsers name:string email:string age:integer
+
+
+This generates a file in db/migrate/ like:
+
+class CreateUsers < ActiveRecord::Migration[6.1]
+  def change
+    create_table :users do |t|
+      t.string :name
+      t.string :email
+      t.integer :age
+
+      t.timestamps
+    end
+  end
+end
+
+
+Now run:
+
+rails db:migrate
+
+
+👉 This creates a users table in the database.
+
+🔹 Managing Migrations
+Run migrations
+rails db:migrate
+
+Rollback last migration
+rails db:rollback
+
+Rollback N steps
+rails db:rollback STEP=2
+
+Redo a migration
+rails db:migrate:redo
+
+View migration status
+rails db:migrate:status
+
+Schema file
+
+Rails keeps an up-to-date db/schema.rb (or db/structure.sql) to reflect the current database structure.
+
+🔹 Key Takeaway
+
+DB migrations = Ruby way of managing database schema changes.
+
+They make schema updates versioned, reversible, and database-independent.
+
+Managed with commands like rails db:migrate, rails db:rollback, and rails db:status.
+

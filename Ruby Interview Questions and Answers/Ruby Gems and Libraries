@@ -1,0 +1,394 @@
+43. What is a Ruby Gem and how do you use it?
+
+Definition
+
+A Ruby Gem is a packaged library or module written in Ruby that adds functionality to your applications.
+It’s like a plugin — instead of writing everything from scratch, you install and use gems created by others.
+
+Explanation
+
+Gems contain Ruby code, documentation, and metadata (like version, dependencies).
+
+Gems are managed with the RubyGems package manager (comes with Ruby).
+
+You can use gems in:
+
+Standalone Ruby scripts (with require 'gem_name')
+
+Rails apps (declared in Gemfile and managed by Bundler).
+
+Example 1: Installing and Using a Gem in Ruby
+# Install gem from terminal
+gem install colorize
+
+# Use the gem in a Ruby script
+require 'colorize'
+
+puts "Hello, Ruby!".red
+puts "This is green text".green
+
+Example 2: Using a Gem in Rails (via Gemfile)
+# Gemfile
+gem 'devise'   # for authentication
+gem 'pg'       # PostgreSQL database
+
+
+Then run:
+
+bundle install
+
+
+Usage in Rails:
+
+# Example using Devise
+class User < ApplicationRecord
+  devise :database_authenticatable, :registerable
+end
+
+✅ Summary
+
+Ruby Gem = reusable Ruby library.
+
+Install with gem install gem_name or via Gemfile in Rails.
+
+Load with require 'gem_name'.
+
+Saves time by reusing tested, community-driven code.
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+44. Explain the purpose of RubyGems.org.
+
+Definition
+
+RubyGems.org is the central repository for publishing, sharing, and downloading Ruby gems.
+It’s like the app store for Ruby libraries.
+
+Explanation
+
+Developers use RubyGems.org to publish their gems so others can install them.
+
+It acts as the default source when you run gem install gem_name or bundle install.
+
+RubyGems.org hosts:
+
+Gem code packages
+
+Documentation
+
+Version history
+
+Dependency information
+
+So when you declare gems in your Rails project’s Gemfile, Bundler downloads them from RubyGems.org by default.
+
+Example 1: Installing from RubyGems.org
+gem install nokogiri
+
+
+➡️ This command fetches Nokogiri from RubyGems.org.
+
+Example 2: Using RubyGems.org in a Gemfile
+# Gemfile
+source 'https://rubygems.org'
+
+gem 'rails'
+gem 'pg'
+
+
+Then run:
+
+bundle install
+
+
+➡️ Bundler downloads Rails and pg from RubyGems.org.
+
+✅ Summary
+
+RubyGems.org = central hub for Ruby gems.
+
+Default source for gem install and Bundler.
+
+Enables easy distribution and sharing of Ruby libraries.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+45. How do you create your own Ruby Gem?
+
+Definition
+
+Creating a Ruby Gem means packaging your Ruby code (library, module, or class) so it can be shared, reused, and installed like any other gem.
+
+Steps to Create a Ruby Gem
+1. Install Bundler (if not already installed)
+
+Bundler helps manage gem dependencies and structure.
+
+gem install bundler
+
+2. Generate Gem Skeleton
+
+Use Bundler to create a gem structure:
+
+bundle gem my_gem
+
+
+This creates a folder structure like:
+
+my_gem/
+  ├── lib/
+  │   └── my_gem.rb
+  ├── my_gem.gemspec
+  ├── Gemfile
+  ├── Rakefile
+  └── README.md
+
+3. Write Your Gem Code
+
+Add functionality inside lib/my_gem.rb.
+
+# lib/my_gem.rb
+class MyGem
+  def self.hello(name)
+    "Hello, #{name}! Welcome to my gem."
+  end
+end
+
+4. Define Gem Specification (.gemspec file)
+
+Edit my_gem.gemspec to describe your gem:
+
+Gem::Specification.new do |spec|
+  spec.name        = "my_gem"
+  spec.version     = "0.1.0"
+  spec.summary     = "A simple greeting gem"
+  spec.description = "This gem says hello to a given name."
+  spec.authors     = ["Your Name"]
+  spec.email       = ["your_email@example.com"]
+  spec.files       = Dir["lib/**/*.rb"]
+  spec.homepage    = "https://github.com/yourname/my_gem"
+  spec.license     = "MIT"
+end
+
+5. Build the Gem
+
+Run inside your gem’s root folder:
+
+gem build my_gem.gemspec
+
+
+This creates a .gem file, e.g.:
+
+my_gem-0.1.0.gem
+
+6. Install and Test Locally
+gem install ./my_gem-0.1.0.gem
+
+
+Now you can use it in irb or scripts:
+
+require "my_gem"
+puts MyGem.hello("Sunil")
+# => "Hello, Sunil! Welcome to my gem."
+
+7. (Optional) Publish to RubyGems.org
+
+If you want to share it:
+
+gem push my_gem-0.1.0.gem
+
+✅ Summary
+
+bundle gem my_gem → generate structure
+
+Write code inside lib/
+
+Fill in .gemspec
+
+Build with gem build
+
+Install locally with gem install
+
+Optionally publish with gem push
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+46. What is Bundler and how does it work?
+
+Definition
+
+Bundler is a dependency manager for Ruby.
+It ensures that your project uses the exact versions of gems it needs, making applications reproducible and stable across different environments (development, test, production).
+
+Explanation
+
+In a Ruby/Rails project, dependencies are declared in a Gemfile.
+
+Bundler reads this Gemfile, installs the required gems, and records exact versions in Gemfile.lock.
+
+This guarantees that everyone running the project uses the same gem versions, avoiding “works on my machine” issues.
+
+How Bundler Works (Step by Step)
+
+Define Dependencies in Gemfile
+
+source 'https://rubygems.org'
+
+gem 'rails', '~> 7.1'
+gem 'pg'
+gem 'devise'
+
+
+Install Gems with Bundler
+
+bundle install
+
+
+➡️ Bundler installs gems and writes exact versions to Gemfile.lock.
+
+Use Gems in Your Project
+In Rails, gems are auto-loaded.
+In plain Ruby:
+
+require 'bundler/setup'
+require 'pg'
+
+
+Ensure Consistency Across Environments
+
+Gemfile.lock ensures all developers and servers use the same gem versions.
+
+For example, pg version 1.5.3 on your machine = same version on production.
+
+Example: Without vs With Bundler
+
+🚫 Without Bundler:
+
+gem install rails
+gem install devise
+
+
+➡️ Each person may get different versions, causing conflicts.
+
+✅ With Bundler:
+
+# Gemfile
+gem 'rails', '7.1.3'
+gem 'devise', '4.9.2'
+
+bundle install
+
+
+➡️ Everyone gets the same versions, guaranteed by Gemfile.lock.
+
+✅ Summary
+
+Bundler = dependency manager for Ruby.
+
+Uses Gemfile (declares gems) + Gemfile.lock (locks versions).
+
+Prevents version conflicts and ensures consistent environments.
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+47. Describe the process of managing dependencies with Bundler.
+
+Definition
+
+Managing dependencies with Bundler means declaring, installing, and locking gem versions so your Ruby/Rails project runs consistently across all environments.
+
+Process Step by Step
+1. Create a Gemfile
+
+The Gemfile lists all the gems your project depends on.
+
+# Gemfile
+source 'https://rubygems.org'
+
+gem 'rails', '~> 7.1'   # Rails framework
+gem 'pg'                # PostgreSQL database
+gem 'devise'            # Authentication library
+
+2. Install Dependencies
+
+Run:
+
+bundle install
+
+
+Installs the gems listed in Gemfile.
+
+Creates or updates Gemfile.lock, which records exact versions installed.
+
+3. Use Dependencies in Code
+
+In Rails → Bundler automatically loads gems.
+In plain Ruby:
+
+require 'bundler/setup'
+require 'pg'
+
+4. Maintain Consistency with Gemfile.lock
+
+Gemfile.lock ensures everyone (developers, test, production servers) uses the same gem versions.
+
+Example: If your Gemfile says gem 'rails', '~> 7.1', Bundler locks it to a specific version like 7.1.3.
+
+5. Update Dependencies (When Needed)
+
+To update gems:
+
+bundle update devise
+
+
+➡️ Updates only devise gem (and its dependencies) in Gemfile.lock.
+
+Or update everything:
+
+bundle update
+
+6. Run Project with Bundler
+
+To run scripts or commands ensuring the locked gems are used:
+
+bundle exec rails server
+bundle exec rake db:migrate
+
+Example in Practice
+# Gemfile
+gem 'nokogiri', '~> 1.15'
+
+# Install
+bundle install
+
+# In your Ruby code
+require 'nokogiri'
+doc = Nokogiri::HTML("<h1>Hello Ruby</h1>")
+puts doc.text  # => "Hello Ruby"
+
+✅ Summary
+
+Managing dependencies with Bundler involves:
+
+Declaring gems in Gemfile
+
+Installing them with bundle install
+
+Locking versions in Gemfile.lock
+
+Using them consistently with bundle exec
+
+Updating when needed via bundle update
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+

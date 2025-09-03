@@ -1,0 +1,679 @@
+26. How do you work with arrays in Ruby?
+
+Definition
+
+An array in Ruby is an ordered, index-based collection that can store multiple values of any data type (integers, strings, objects, even other arrays).
+
+Explanation
+
+Arrays are created using square brackets [] or the Array.new method.
+
+Indexing starts at 0.
+
+They support a wide variety of built-in methods for adding, removing, searching, and iterating over elements.
+
+Arrays can hold mixed data types (e.g., [1, "two", :three]).
+
+Common Operations
+
+Create an Array
+
+arr = [1, 2, 3, 4]
+empty = Array.new
+
+
+Access Elements
+
+arr[0]      # => 1
+arr[-1]     # => 4 (last element)
+arr.first   # => 1
+arr.last    # => 4
+
+
+Add Elements
+
+arr << 5       # => [1, 2, 3, 4, 5]
+arr.push(6)    # => [1, 2, 3, 4, 5, 6]
+arr.unshift(0) # => [0, 1, 2, 3, 4, 5, 6]
+
+
+Remove Elements
+
+arr.pop        # removes last
+arr.shift      # removes first
+arr.delete(3)  # removes value 3
+
+
+Iterate
+
+arr.each { |n| puts n }
+
+
+Useful Methods
+
+arr.length     # => size of array
+arr.include?(2) # => true if element exists
+arr.map { |n| n * 2 } # transform each element
+arr.select { |n| n.even? } # filter
+arr.join(", ") # => "1, 2, 4"
+
+Example
+numbers = [1, 2, 3, 4, 5]
+
+# Double each number
+doubled = numbers.map { |n| n * 2 }
+puts doubled.inspect   # => [2, 4, 6, 8, 10]
+
+# Select even numbers
+evens = numbers.select { |n| n.even? }
+puts evens.inspect     # => [2, 4]
+
+# Sum of numbers
+sum = numbers.reduce(:+)
+puts sum               # => 15
+
+
+👉 Key Points for Interview
+
+Arrays are dynamic (they grow/shrink automatically).
+
+Can hold mixed data types.
+
+Ruby provides dozens of powerful methods (map, select, reduce, uniq, flatten, etc.).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+27 . Describe various methods to manipulate strings in Ruby.
+
+Definition
+
+A string in Ruby is a sequence of characters, stored as an object of the String class. Ruby provides a rich set of built-in methods to create, modify, search, and transform strings.
+
+Explanation with Common Methods
+
+Creating Strings
+
+str1 = "Hello"
+str2 = 'World'
+str3 = %Q(This is also a string)
+
+
+Concatenation & Interpolation
+
+name = "Sunil"
+greeting = "Hello " + name     # => "Hello Sunil"
+greeting2 = "Hello #{name}"    # => "Hello Sunil" (interpolation)
+
+
+Changing Case
+
+"ruby".upcase     # => "RUBY"
+"RAILS".downcase  # => "rails"
+"hello".capitalize # => "Hello"
+
+
+Trimming & Cleaning
+
+" hello \n".strip   # => "hello"  (removes whitespace/newlines)
+" hello ".lstrip    # => "hello " (left strip)
+" hello ".rstrip    # => " hello" (right strip)
+
+
+Substring & Access
+
+str = "Ruby on Rails"
+str[0, 4]   # => "Ruby"
+str[-5..-1] # => "Rails"
+
+
+Replacing Content
+
+str = "I love Java"
+str.gsub("Java", "Ruby")  # => "I love Ruby"
+
+
+Splitting & Joining
+
+"a,b,c".split(",")   # => ["a", "b", "c"]
+["a", "b", "c"].join("-") # => "a-b-c"
+
+
+Checking & Searching
+
+"hello".include?("he")  # => true
+"hello".start_with?("he") # => true
+"hello".end_with?("lo")   # => true
+"hello world".index("world") # => 6
+
+
+String Length
+
+"Ruby".length   # => 4
+"Rails".size    # => 5
+
+
+Mutating vs Non-Mutating Methods
+
+Methods ending with ! modify the string in place.
+
+str = "hello"
+str.upcase      # => "HELLO" (doesn't change original)
+str.upcase!     # => "HELLO" (changes str permanently)
+
+Example
+sentence = "  ruby is fun!  "
+
+# Cleanup and transform
+clean = sentence.strip.capitalize
+puts clean   # => "Ruby is fun!"
+
+# Replace word
+new_sentence = clean.gsub("fun", "powerful")
+puts new_sentence   # => "Ruby is powerful!"
+
+# Split into words
+words = new_sentence.split(" ")
+puts words.inspect  # => ["Ruby", "is", "powerful"]
+
+
+👉 Key Points for Interview
+
+Strings are mutable in Ruby.
+
+! methods (like upcase!, strip!) modify the original string.
+
+Rich set of methods like gsub, split, include?, chomp, strip, etc.
+
+Interpolation (#{}) is a powerful feature for embedding variables.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+28 . Explain how hashes work in Ruby.
+
+Definition
+
+A Hash in Ruby is a collection of key–value pairs.
+
+Keys are unique (like dictionary terms).
+
+Values can be anything (string, number, object, array, even another hash).
+
+Hashes are implemented as hash tables internally (fast lookup).
+
+Creating a Hash
+# Old style (using =>)
+person = { :name => "Sunil", :age => 25 }
+
+# New style (symbols as keys)
+person = { name: "Sunil", age: 25 }
+
+Accessing Values
+person = { name: "Sunil", age: 25 }
+
+person[:name]    # => "Sunil"
+person[:age]     # => 25
+person[:city]    # => nil (key doesn’t exist)
+
+
+👉 To provide a default value when a key is missing:
+
+person = Hash.new("Not Found")
+person[:country] # => "Not Found"
+
+Adding & Updating Values
+person[:city] = "Mumbai"
+person[:age]  = 26   # Updates value
+
+Deleting Keys
+person.delete(:city)
+
+Iterating Over a Hash
+person = { name: "Sunil", age: 26, city: "Mumbai" }
+
+person.each do |key, value|
+  puts "#{key}: #{value}"
+end
+# Output:
+# name: Sunil
+# age: 26
+# city: Mumbai
+
+Common Hash Methods
+person.keys       # => [:name, :age, :city]
+person.values     # => ["Sunil", 26, "Mumbai"]
+person.has_key?(:name)   # => true
+person.has_value?(26)    # => true
+person.empty?            # => false
+person.size              # => 3
+
+Merging Hashes
+a = { x: 1, y: 2 }
+b = { y: 3, z: 4 }
+
+a.merge(b)   # => {:x=>1, :y=>3, :z=>4}
+
+
+👉 merge! modifies the original hash.
+
+Nested Hashes
+student = {
+  name: "Amit",
+  marks: { math: 90, science: 85 }
+}
+
+student[:marks][:math]   # => 90
+
+Hash as Keyword Arguments
+
+Ruby often uses hashes for method parameters:
+
+def greet(name:, age:)
+  "Hello #{name}, age #{age}"
+end
+
+puts greet(name: "Sunil", age: 25)
+# => "Hello Sunil, age 25"
+
+⚡ Key Points for Interview
+
+Hashes store key–value pairs (unique keys).
+
+Access is O(1) on average (because of hash table).
+
+Hash#merge, Hash#each, Hash#delete are frequently used.
+
+Can be nested for complex data.
+
+Used heavily in Rails (params, options, JSON).
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+29. How do ranges function in Ruby?
+
+Definition
+
+A Range in Ruby represents a sequence of values with a start and an end.
+
+It can be inclusive (..) → includes the end value.
+
+Or exclusive (...) → excludes the end value.
+
+Explanation
+
+Ranges are objects of the Range class.
+
+They are often used for numbers, characters, iteration, and conditions.
+
+You can convert a range into an array using .to_a.
+
+They are efficient because they don’t store all values in memory (lazy representation).
+
+Examples
+1. Creating Ranges
+inclusive = 1..5     # includes 5
+exclusive = 1...5    # excludes 5
+
+puts inclusive.to_a  # => [1, 2, 3, 4, 5]
+puts exclusive.to_a  # => [1, 2, 3, 4]
+
+2. Ranges with Characters
+letters = 'a'..'e'
+puts letters.to_a    # => ["a", "b", "c", "d", "e"]
+
+3. Using Ranges in Conditions
+age = 20
+
+case age
+when 0..12
+  puts "Child"
+when 13..19
+  puts "Teenager"
+when 20..29
+  puts "Young Adult"
+else
+  puts "Adult"
+end
+# => Young Adult
+
+4. Iterating with Ranges
+(1..5).each do |num|
+  puts num
+end
+# Output: 1 2 3 4 5
+
+5. Checking Membership
+(1..10).include?(5)   # => true
+(1..10).include?(11)  # => false
+
+6. Ranges as Intervals
+score = 72
+puts (60..100).cover?(score)  # => true
+
+⚡ Key Points for Interview
+
+.. → inclusive, ... → exclusive.
+
+Works with numbers, strings, and characters.
+
+Useful for iteration, conditions, and membership checks.
+
+More efficient than arrays because they don’t store all elements in memory.
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+30 . What is the purpose of Enumerable methods?
+
+Definition
+
+The Enumerable module in Ruby provides a set of traversal, searching, sorting, and collection-manipulation methods.
+
+It is mixed into classes like Array, Hash, and Range.
+
+To use it, a class must implement the each method.
+
+Explanation
+
+Once a class includes Enumerable and defines each, it automatically gets access to powerful methods like map, select, reject, find, any?, all?, group_by, etc.
+
+These methods allow you to work with collections without writing manual loops.
+
+This leads to cleaner, shorter, and more expressive code.
+
+Examples
+1. map (transform elements)
+numbers = [1, 2, 3, 4]
+squares = numbers.map { |n| n * n }
+puts squares.inspect   # => [1, 4, 9, 16]
+
+2. select (filter elements)
+numbers = [10, 15, 20, 25, 30]
+evens = numbers.select { |n| n.even? }
+puts evens.inspect   # => [10, 20, 30]
+
+3. find (first matching element)
+names = ["Sunil", "Amit", "Ravi"]
+found = names.find { |n| n.start_with?("A") }
+puts found   # => "Amit"
+
+4. any? / all? (boolean checks)
+numbers = [2, 4, 6, 8]
+puts numbers.any? { |n| n > 5 }   # => true
+puts numbers.all? { |n| n.even? } # => true
+
+5. group_by (categorize elements)
+words = ["apple", "banana", "pear", "plum"]
+grouped = words.group_by { |word| word.length }
+puts grouped.inspect
+# => {5=>["apple"], 6=>["banana"], 4=>["pear", "plum"]}
+
+⚡ Key Points for Interview
+
+Enumerable is a module that adds collection methods.
+
+Works with Array, Hash, Range, Set, and custom classes.
+
+Requires only the each method to be defined.
+
+Provides iteration, filtering, transformation, searching, and grouping.
+
+Makes code shorter, more readable, and functional in style.
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+31. How do you implement a linked list in Ruby?
+
+Definition
+
+A Linked List is a linear data structure where each element (node) contains:
+
+Data (the value)
+
+Pointer (reference to the next node)
+
+Unlike arrays, linked lists don’t store elements in contiguous memory.
+
+Explanation in Ruby
+
+We create a Node class with data and next.
+
+Then a LinkedList class that manages the nodes (head, insert, display, delete, etc.).
+
+Example Implementation
+# Node class
+class Node
+  attr_accessor :data, :next
+
+  def initialize(data)
+    @data = data
+    @next = nil
+  end
+end
+
+# LinkedList class
+class LinkedList
+  def initialize
+    @head = nil
+  end
+
+  # Insert a new node at the end
+  def append(data)
+    new_node = Node.new(data)
+    if @head.nil?
+      @head = new_node
+    else
+      current = @head
+      current = current.next while current.next
+      current.next = new_node
+    end
+  end
+
+  # Display all nodes
+  def display
+    current = @head
+    while current
+      print "#{current.data} -> "
+      current = current.next
+    end
+    puts "nil"
+  end
+
+  # Delete a node by value
+  def delete(value)
+    return if @head.nil?
+
+    if @head.data == value
+      @head = @head.next
+      return
+    end
+
+    current = @head
+    while current.next && current.next.data != value
+      current = current.next
+    end
+
+    current.next = current.next.next if current.next
+  end
+end
+
+# --- Usage ---
+list = LinkedList.new
+list.append(10)
+list.append(20)
+list.append(30)
+
+list.display
+# Output: 10 -> 20 -> 30 -> nil
+
+list.delete(20)
+list.display
+# Output: 10 -> 30 -> nil
+
+⚡ Key Points for Interview
+
+Node: stores data and reference to the next node.
+
+LinkedList: manages nodes (insertion, deletion, traversal).
+
+Time Complexity:
+
+Insert at end → O(n) (unless tail pointer is maintained).
+
+Delete/search → O(n).
+
+Insert at head → O(1).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+32 . Discuss ways to search for data in an array or hash.
+
+🔑 Searching in Arrays and Hashes in Ruby
+1. Searching in Arrays
+Definition
+
+An Array in Ruby is an ordered collection. To find elements, you can use methods like include?, find, select, index, etc.
+
+Examples
+numbers = [10, 20, 30, 40, 50]
+
+# 1. Check if element exists
+puts numbers.include?(30)   # => true
+
+# 2. Find first matching element
+puts numbers.find { |n| n > 25 }   # => 30
+
+# 3. Find all matching elements
+puts numbers.select { |n| n > 25 }.inspect  # => [30, 40, 50]
+
+# 4. Find index of an element
+puts numbers.index(40)  # => 3
+
+
+👉 Arrays require linear search (O(n)) since they are not indexed by keys.
+
+2. Searching in Hashes
+Definition
+
+A Hash in Ruby is a collection of key-value pairs. Searching is faster (O(1) on average) because it uses a hashing function.
+
+Examples
+person = { name: "Sunil", age: 25, city: "Mumbai" }
+
+# 1. Check if a key exists
+puts person.key?(:age)   # => true
+puts person.has_key?(:country) # => false
+
+# 2. Check if a value exists
+puts person.value?(25)   # => true
+
+# 3. Fetch a value by key
+puts person[:name]   # => "Sunil"
+
+# 4. Find key by value
+puts person.key("Mumbai")   # => :city
+
+# 5. Using find to get key-value pair
+result = person.find { |k, v| v == 25 }
+puts result.inspect   # => [:age, 25]
+
+
+👉 Hashes are much faster for lookup compared to arrays when dealing with key-based access.
+
+⚡ Key Points for Interview
+
+Array search: linear (O(n)), use include?, find, select, index.
+
+Hash search: constant time (O(1) average), use key?, value?, fetch, find.
+
+Arrays are good for ordered collections, Hashes are better for fast lookups by keys.
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+33. How can you sort arrays and hashes?
+
+🔑 Sorting Arrays and Hashes in Ruby
+1. Sorting Arrays
+Definition
+
+An Array in Ruby can be sorted using methods like sort, sort_by, and custom blocks.
+
+Examples
+numbers = [5, 3, 8, 1, 2]
+
+# 1. Default sorting (ascending)
+puts numbers.sort.inspect   # => [1, 2, 3, 5, 8]
+
+# 2. Descending order
+puts numbers.sort.reverse.inspect   # => [8, 5, 3, 2, 1]
+
+# 3. Custom sorting with a block
+words = ["apple", "banana", "pear"]
+puts words.sort { |a, b| b.length <=> a.length }.inspect
+# => ["banana", "apple", "pear"]  (sorted by length, descending)
+
+# 4. Using sort_by (cleaner way for custom rules)
+puts words.sort_by { |w| w.length }.inspect
+# => ["pear", "apple", "banana"]
+
+
+👉 Key Point:
+
+sort uses <=> (spaceship operator) for comparison.
+
+sort_by is faster for computed values (like sorting by length).
+
+2. Sorting Hashes
+Definition
+
+A Hash in Ruby is unordered by default, but you can sort it by keys or values.
+
+Examples
+person = { name: "Sunil", age: 25, city: "Mumbai" }
+
+# 1. Sort by keys
+sorted_by_keys = person.sort.to_h
+puts sorted_by_keys.inspect
+# => {:age=>25, :city=>"Mumbai", :name=>"Sunil"}
+
+# 2. Sort by values
+sorted_by_values = person.sort_by { |k, v| v.to_s }.to_h
+puts sorted_by_values.inspect
+# => {:age=>25, :city=>"Mumbai", :name=>"Sunil"}
+
+Sorting Numbers in a Hash
+marks = { "math" => 90, "science" => 80, "english" => 85 }
+
+# Sort by subject names (keys)
+puts marks.sort.to_h.inspect
+# => {"english"=>85, "math"=>90, "science"=>80}
+
+# Sort by marks (values)
+puts marks.sort_by { |subject, score| score }.to_h.inspect
+# => {"science"=>80, "english"=>85, "math"=>90}
+
+⚡ Key Points for Interview
+
+Arrays:
+
+Use sort for natural order.
+
+Use sort.reverse for descending.
+
+Use sort_by for custom attributes.
+
+Hashes:
+
+Not inherently ordered, but can be sorted into arrays of key-value pairs.
+
+Convert back to Hash using .to_h.
+
+Common to sort by keys or values.

@@ -1,0 +1,244 @@
+88. How do you open and read from sockets in Ruby?
+
+Definition
+
+A socket is an endpoint for sending and receiving data across a network.
+In Ruby, the Socket class (from the socket library) provides methods to create and work with both TCP and UDP sockets.
+
+🔹 Explanation
+
+Client sockets connect to a server and send/receive data.
+
+Server sockets listen on a port and accept client connections.
+
+Ruby provides two common classes for TCP/IP:
+
+TCPSocket → client-side
+
+TCPServer → server-side
+
+You can also use UDPSocket for connectionless communication.
+
+🔹 Example
+✅ 1. Simple TCP Client
+require 'socket'
+
+# Connect to server running on localhost:3000
+socket = TCPSocket.new('localhost', 3000)
+
+# Send a message
+socket.puts "Hello Server!"
+
+# Read response
+response = socket.gets
+puts "Received from server: #{response}"
+
+socket.close
+
+✅ 2. Simple TCP Server
+require 'socket'
+
+# Start a server on port 3000
+server = TCPServer.new(3000)
+puts "Server running on port 3000..."
+
+loop do
+  client = server.accept   # Wait for a client to connect
+  message = client.gets
+  puts "Received: #{message}"
+
+  client.puts "Hello Client, I got your message!"
+  client.close
+end
+
+✅ 3. Reading from a Socket with read / recv
+require 'socket'
+
+socket = TCPSocket.new('localhost', 3000)
+
+socket.write("Ping!\n")
+data = socket.recv(1024)   # read up to 1024 bytes
+puts "Got: #{data}"
+
+socket.close
+
+🔹 Key Points
+
+TCPSocket.new(host, port) → creates a client connection.
+
+TCPServer.new(port) → starts a server listening on a port.
+
+Use gets, read, or recv to read data.
+
+Always close the socket after use.
+
+👉 This is blocking I/O (client/server waits). For non-blocking or async sockets, you’d use IO#read_nonblock, IO.select, or gems like async.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+89. How does Ruby support HTTP operations?
+
+Definition
+
+HTTP operations in Ruby allow your program to communicate with web servers — sending requests and receiving responses.
+
+🔹 Explanation
+
+Ruby supports HTTP via:
+
+Standard Library (Net::HTTP)
+
+Comes with Ruby by default.
+
+Supports GET, POST, PUT, DELETE, HTTPS.
+
+Flexible but slightly verbose.
+
+Open-URI (standard lib)
+
+Simplifies GET requests.
+
+Works like open("http://...") to fetch web pages.
+
+Popular Gems
+
+httparty → simple DSL for HTTP requests.
+
+faraday → middleware-based, great for APIs.
+
+rest-client → very concise, developer-friendly.
+
+🔹 Examples
+✅ 1. Using Net::HTTP (standard way)
+require 'net/http'
+require 'uri'
+
+uri = URI("https://jsonplaceholder.typicode.com/posts/1")
+response = Net::HTTP.get_response(uri)
+
+puts "Status: #{response.code}"
+puts "Body: #{response.body}"
+
+✅ 2. POST Request with Net::HTTP
+require 'net/http'
+require 'uri'
+require 'json'
+
+uri = URI("https://jsonplaceholder.typicode.com/posts")
+http = Net::HTTP.new(uri.host, uri.port)
+http.use_ssl = true   # enable HTTPS
+
+request = Net::HTTP::Post.new(uri.path, { 'Content-Type' => 'application/json' })
+request.body = { title: 'Ruby HTTP', body: 'Learning HTTP in Ruby!', userId: 1 }.to_json
+
+response = http.request(request)
+puts "Created: #{response.body}"
+
+✅ 3. Open-URI (simpler GET)
+require 'open-uri'
+
+content = URI.open("https://jsonplaceholder.typicode.com/posts/1").read
+puts content
+
+✅ 4. Using httparty (Gem)
+require 'httparty'
+
+response = HTTParty.get("https://jsonplaceholder.typicode.com/posts/1")
+puts response.code
+puts response.body
+
+🔹 Key Points
+
+Use Net::HTTP for built-in, low-level control.
+
+Use Open-URI for very quick GET requests.
+
+Use HTTParty, Faraday, or RestClient for real-world apps (APIs, REST calls).
+
+Always handle errors (timeouts, 404, 500, etc.).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+90. Describe how to create a simple server using Ruby.
+
+
+Definition
+
+A server in Ruby is a program that listens on a specific port and responds to client requests. It uses sockets (from the socket standard library) to handle communication.
+
+🔹 Explanation
+
+The server creates a TCPServer socket bound to a port.
+
+It waits (accept) until a client connects.
+
+It can then read data from the client and send back a response.
+
+This process continues in a loop so multiple clients can connect one after another.
+
+🔹 Example: Simple TCP Server
+require 'socket'
+
+# Start a server on localhost, port 3000
+server = TCPServer.new('localhost', 3000)
+puts "Server running on port 3000..."
+
+loop do
+  client = server.accept   # wait for a client connection
+  puts "Client connected!"
+
+  # Read data from the client
+  message = client.gets
+  puts "Received: #{message}"
+
+  # Send response back to client
+  client.puts "Hello Client! You said: #{message}"
+
+  client.close
+end
+
+🔹 Example: Simple TCP Client (to test the server)
+require 'socket'
+
+# Connect to server
+socket = TCPSocket.new('localhost', 3000)
+
+socket.puts "Hi Server!"
+response = socket.gets
+puts "Received from server: #{response}"
+
+socket.close
+
+🔹 Key Points
+
+TCPServer.new(host, port) → creates a server.
+
+server.accept → waits for a client connection.
+
+client.gets → reads message from client.
+
+client.puts → sends response back.
+
+Run server first, then client.
+
+👉 This is a blocking server (each client is handled one at a time). For multiple clients simultaneously, you’d use threads or non-blocking I/O (IO.select).
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+

@@ -1,0 +1,340 @@
+94. How do you execute system commands from Ruby scripts?
+
+🔹 Definition
+
+Ruby can run system commands (like Linux/Unix shell or Windows commands) directly from scripts. This is useful for automating tasks, deploying code, or integrating with other programs.
+
+🔹 Explanation
+
+Ruby provides several ways to execute system commands:
+
+Backticks (``)
+
+Executes a command and returns its output as a string.
+
+system method
+
+Executes a command and returns true/false based on success.
+
+Prints output directly to the console (not returned).
+
+%x{}
+
+Same as backticks, executes command and returns output.
+
+exec
+
+Replaces the current Ruby process with the command (does not return).
+
+IO.popen
+
+Runs a command and opens a stream to read/write.
+
+🔹 Examples
+✅ 1. Using Backticks
+output = `ls -l`
+puts output
+
+
+👉 Runs ls -l and captures output.
+
+✅ 2. Using system
+if system("ls -l")
+  puts "Command executed successfully!"
+else
+  puts "Command failed!"
+end
+
+
+👉 Executes ls -l, but does not capture output (printed directly).
+
+✅ 3. Using %x{} (Alternative to backticks)
+date = %x{date}
+puts "Current Date: #{date}"
+
+✅ 4. Using exec
+exec("echo Hello from exec!")
+puts "This will never print!"  # won’t run because exec replaces Ruby process
+
+✅ 5. Using IO.popen
+IO.popen("ls -l") do |io|
+  io.each_line { |line| puts "Output: #{line}" }
+end
+
+
+👉 Lets you read command output line by line.
+
+🔹 Key Points
+
+Use backticks (`) or %x{} if you need the command’s output.
+
+Use system if you only care about success/failure.
+
+Use exec if you want to replace Ruby with the external program.
+
+Use IO.popen when you need more control over input/output streams.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+95. What are Ruby’s capabilities for systems administration tasks?
+
+Definition
+
+Ruby provides built-in classes, libraries, and system-level commands that allow developers to perform administrative tasks such as file management, process control, networking, and automation.
+
+🔹 Explanation – What Ruby Can Do for SysAdmin
+
+File & Directory Management
+
+File, Dir, and FileUtils modules allow creating, deleting, moving, and copying files.
+
+Process Management
+
+Run system commands with system, backticks (`` ), exec, spawn, Process`.
+
+Manage processes (forking, killing, monitoring).
+
+User & Permission Handling
+
+Change file ownership/permissions using File.chmod, File.chown.
+
+Networking
+
+Use Socket, Net::HTTP, and OpenSSL for network scripts (ping, monitor, fetch APIs).
+
+Package & Automation Tools
+
+Gems like Rake (task automation), Capistrano (deployment), Chef/Puppet (infrastructure automation) are Ruby-powered.
+
+Text Processing
+
+Parse logs, config files, or CSV/JSON/YAML easily using built-in libraries.
+
+🔹 Examples
+✅ 1. File Operations (Backup Script)
+require 'fileutils'
+
+source = "/etc/hosts"
+backup = "/tmp/hosts.bak"
+
+FileUtils.cp(source, backup)
+puts "Backup created: #{backup}"
+
+✅ 2. Running System Commands
+output = `uptime`
+puts "System Uptime: #{output}"
+
+✅ 3. Changing File Permissions
+File.chmod(0644, "example.txt")
+File.chown(1000, 1000, "example.txt")  # user id, group id
+
+✅ 4. Process Management
+pid = spawn("sleep 5")
+Process.detach(pid)
+puts "Started background process with PID: #{pid}"
+
+✅ 5. Parsing Logs
+File.foreach("/var/log/syslog") do |line|
+  puts line if line.include?("error")
+end
+
+🔹 Key Points
+
+Ruby can replace shell scripts with cleaner, more maintainable code.
+
+Gems like Rake and Capistrano are widely used for automation/deployment.
+
+Ruby’s FileUtils and Process modules make it powerful for sysadmin scripting.
+
+Many DevOps tools (Chef, Puppet, Vagrant) are written in Ruby.
+
+
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+96. Explain the use of environment variables in Ruby.
+
+What Are Environment Variables?
+
+They are part of the process environment passed to your Ruby program when it starts.
+
+Used to avoid hardcoding sensitive or environment-specific values (like API keys, database credentials, file paths).
+
+In Ruby, you access them through the global ENV hash.
+
+🔹 Accessing Environment Variables in Ruby
+# Access
+puts ENV["HOME"]       # => /home/user
+puts ENV["PATH"]       # => system PATH variable
+
+# Setting (works only for the current process & its children)
+ENV["MY_APP_MODE"] = "development"
+puts ENV["MY_APP_MODE"]   # => "development"
+
+# Deleting
+ENV.delete("MY_APP_MODE")
+
+🔹 Example: Database Configuration
+
+Instead of hardcoding values:
+
+# ❌ Bad practice
+DB_USER = "admin"
+DB_PASS = "password123"
+
+
+Use environment variables:
+
+DB_USER = ENV["DB_USER"]
+DB_PASS = ENV["DB_PASS"]
+
+
+And set them in your shell:
+
+export DB_USER="admin"
+export DB_PASS="super_secret"
+
+🔹 Example: Conditional Logic Based on Environment
+if ENV["RACK_ENV"] == "production"
+  puts "Running in production mode"
+else
+  puts "Running in development mode"
+end
+
+🔹 Managing Environment Variables in Ruby Apps
+
+Dotenv gem: Lets you store variables in a .env file and load them automatically.
+
+# Gemfile
+gem 'dotenv-rails'
+
+
+Example .env file:
+
+API_KEY=123456
+SECRET_KEY=abcdef
+
+
+Access in Ruby:
+
+puts ENV["API_KEY"]     # => "123456"
+
+
+Common in Rails apps for secrets, keys, and environment settings.
+
+🔹 Key Points
+
+ENV is just a Ruby hash-like object.
+
+Useful for config, secrets, portability.
+
+Avoids hardcoding values → safer and more maintainable.
+
+Use dotenv or Rails credentials for structured management.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+97. Describe Ruby’s support for Unicode and character encoding.
+
+
+Ruby has first-class support for Unicode and character encodings, but it’s important to understand how it works because it affects string manipulation, regex, and file I/O.
+
+🔹 Encodings in Ruby
+
+Every String object in Ruby has an encoding.
+
+By default, since Ruby 2.0, the default source code encoding is UTF-8 (so string literals are UTF-8 unless otherwise specified).
+
+Ruby supports 100+ encodings (UTF-8, ASCII, ISO-8859-1, Shift_JIS, etc.).
+
+You can check the default encoding:
+
+puts Encoding.default_external  # => "UTF-8" (used for I/O)
+puts Encoding.default_internal  # => nil (can be set manually)
+
+🔹 Working with Encodings
+str = "hello"
+puts str.encoding        # => #<Encoding:UTF-8>
+
+# Forcing encoding
+str_ascii = "hello".encode("US-ASCII")
+puts str_ascii.encoding  # => #<Encoding:US-ASCII>
+
+# Forcing invalid conversion raises error
+begin
+  "こんにちは".encode("ASCII")
+rescue Encoding::UndefinedConversionError => e
+  puts e.message   # => "\u3053 from UTF-8 to US-ASCII"
+end
+
+🔹 Unicode Support
+
+Ruby strings are Unicode-aware when using UTF-8 encoding.
+
+You can work with characters, graphemes, and codepoints.
+
+Characters
+str = "😊あ"
+puts str.length       # => 2 (two characters, emoji + hiragana)
+puts str.bytesize     # => 7 (UTF-8 uses multiple bytes)
+
+Iterating over Unicode characters
+"नमस्ते".each_char { |c| puts c }
+# न
+# म
+# स
+# ्
+# त
+# े
+
+Codepoints
+"😊".codepoints  # => [128522]
+
+🔹 Regex with Unicode
+
+Ruby regex supports Unicode properties:
+
+text = "abc123नमस्ते"
+puts text.scan(/\p{L}+/)   # => ["abc", "नमस्ते"]  (letters only)
+puts text.scan(/\p{N}+/)   # => ["123"]           (numbers only)
+
+
+\p{L} = letters, \p{N} = numbers, \p{Han}, \p{Hiragana}, etc.
+
+🔹 Files and Encoding
+
+When reading/writing files, Ruby respects encodings:
+
+File.open("data.txt", "r:UTF-8") do |f|
+  puts f.read.encoding   # => UTF-8
+end
+
+
+You can also transcode automatically:
+
+File.open("data.txt", "r:UTF-8:ISO-8859-1") do |f|
+  puts f.read.encoding   # => ISO-8859-1
+end
+
+🔹 Key Takeaways
+
+Ruby strings are encoding-aware.
+
+Default is UTF-8 (great for Unicode).
+
+You can explicitly encode, transcode, and inspect encodings.
+
+Regex and string methods support Unicode properties.
+
+Be careful with byte size vs character count.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+

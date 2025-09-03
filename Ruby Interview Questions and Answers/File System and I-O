@@ -1,0 +1,223 @@
+91. How do you perform file I/O operations in Ruby?
+
+Definition
+
+File I/O (Input/Output) in Ruby means reading from and writing to files on disk. Ruby provides the built-in File and IO classes for handling these operations.
+
+🔹 Explanation
+
+To work with a file, you open it using File.open.
+
+You can specify modes like:
+
+"r" → read
+
+"w" → write (overwrites)
+
+"a" → append
+
+"r+" → read + write
+
+Once done, you close the file (or use a block so Ruby closes it automatically).
+
+You can use methods like:
+
+gets, read, readlines → reading
+
+puts, write → writing
+
+🔹 Examples
+✅ 1. Reading a File
+# Open file in read mode
+File.open("example.txt", "r") do |file|
+  puts file.read   # reads the entire file
+end
+
+✅ 2. Reading Line by Line
+File.open("example.txt", "r") do |file|
+  file.each_line do |line|
+    puts "Line: #{line}"
+  end
+end
+
+✅ 3. Writing to a File
+File.open("output.txt", "w") do |file|
+  file.puts "Hello, Ruby!"
+  file.puts "File writing example."
+end
+
+
+👉 This will overwrite the file if it exists.
+
+✅ 4. Appending to a File
+File.open("output.txt", "a") do |file|
+  file.puts "Adding a new line at the end."
+end
+
+✅ 5. Reading All Lines into an Array
+lines = File.readlines("example.txt")
+puts lines.inspect
+
+✅ 6. Quick File Reading/Writing
+# Read entire content
+content = File.read("example.txt")
+puts content
+
+# Write directly
+File.write("quick.txt", "This is a quick write example.")
+
+🔹 Key Points
+
+Always close files (file.close) if not using a block.
+
+"w" overwrites, "a" appends, "r" only reads.
+
+File.read and File.write are shortcuts for quick operations.
+
+For large files, prefer reading line by line (each_line) to avoid memory issues.
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+92. What are the different modes of File I/O in Ruby?
+
+
+Definition
+
+File I/O modes in Ruby are string flags passed to File.open (like "r", "w", "a") that determine the allowed operations on the file.
+
+🔹 Explanation of File Modes
+Mode	Meaning	Notes
+"r"	Read-only	File must exist. Pointer at beginning.
+"r+"	Read & Write	File must exist. Pointer at beginning.
+"w"	Write-only	Creates new file OR overwrites existing. Pointer at beginning.
+"w+"	Read & Write	Creates new file OR overwrites existing. Pointer at beginning.
+"a"	Append-only	Creates file if not exists. Pointer at end (writes only append).
+"a+"	Read & Append	Creates file if not exists. Can read from file, but writes always append.
+"b"	Binary mode	Used with others ("rb", "wb") to handle binary files (images, PDFs).
+"t"	Text mode	(Default on most platforms, rarely used explicitly).
+
+👉 You can combine flags like "rb", "wb+", "a+b".
+
+🔹 Examples
+✅ 1. Read Mode ("r")
+File.open("example.txt", "r") do |file|
+  puts file.read
+end
+
+✅ 2. Write Mode ("w") – Overwrites
+File.open("output.txt", "w") do |file|
+  file.puts "This will replace existing content."
+end
+
+✅ 3. Append Mode ("a")
+File.open("output.txt", "a") do |file|
+  file.puts "This line will be added at the end."
+end
+
+✅ 4. Read & Write Mode ("r+")
+File.open("example.txt", "r+") do |file|
+  file.puts "New line at start!"
+end
+
+✅ 5. Binary Mode ("rb")
+File.open("image.png", "rb") do |file|
+  data = file.read
+  puts "Read #{data.size} bytes from image."
+end
+
+🔹 Key Points
+
+Use "r" if you only need to read (fails if file doesn’t exist).
+
+Use "w" if you want to create or overwrite.
+
+Use "a" if you want to add at the end without deleting existing data.
+
+Add "+" if you want both read and write.
+
+Add "b" for binary files.
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+93. How do you navigate through directories and process files in Ruby?
+
+
+Definition
+
+Ruby provides the Dir and File classes to work with the filesystem. You can list directories, change current working directory, and process files (read, write, delete, etc.).
+
+🔹 Explanation
+
+Dir → handles directories.
+
+Dir.pwd → get current directory.
+
+Dir.chdir → change directory.
+
+Dir.entries / Dir.glob → list files.
+
+File → handles file operations.
+
+File.exist?, File.size, File.delete, etc.
+
+This lets you navigate folders, loop through files, and process them (e.g., read logs, rename images).
+
+🔹 Examples
+✅ 1. Get Current Directory
+puts Dir.pwd
+# => "/home/user/projects"
+
+✅ 2. Change Directory
+Dir.chdir("/tmp")
+puts Dir.pwd
+# => "/tmp"
+
+✅ 3. List Files in a Directory
+files = Dir.entries(".")   # current directory
+puts files.inspect
+# => [".", "..", "example.txt", "script.rb"]
+
+✅ 4. Using Dir.glob (Pattern Matching)
+ruby_files = Dir.glob("*.rb")
+puts ruby_files
+# => ["app.rb", "test.rb"]
+
+
+👉 You can also use wildcards:
+
+all_files = Dir.glob("**/*.txt")  # recursive search
+puts all_files
+
+✅ 5. Process Files in a Directory
+Dir.glob("*.txt") do |filename|
+  content = File.read(filename)
+  puts "File: #{filename}, Size: #{File.size(filename)} bytes"
+end
+
+✅ 6. Create and Delete Directories
+Dir.mkdir("new_folder") unless Dir.exist?("new_folder")
+puts "Directory created!"
+
+Dir.delete("new_folder")
+puts "Directory deleted!"
+
+🔹 Key Points
+
+Use Dir.pwd / Dir.chdir for navigation.
+
+Use Dir.entries or Dir.glob to list files.
+
+Use File methods (read, write, size, delete) for file processing.
+
+Always check File.exist? or Dir.exist? before working with them.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+

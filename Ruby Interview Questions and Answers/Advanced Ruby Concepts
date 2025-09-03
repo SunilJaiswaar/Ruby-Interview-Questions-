@@ -1,0 +1,643 @@
+67. Explain how concurrency works in Ruby.
+
+Definition
+
+Concurrency in Ruby refers to running multiple tasks at the same time or overlapping in time to improve performance.
+It helps utilize CPU efficiently and handle multiple operations simultaneously, like web requests, background jobs, or file processing.
+
+Explanation
+
+Ruby provides several ways to handle concurrency:
+
+Threads – Lightweight units of execution within the same process.
+
+Fibers – Lightweight cooperative concurrency (manual yielding).
+
+Processes – Using multiple OS processes for true parallelism.
+
+Concurrent-Ruby gem – Provides higher-level abstractions like futures, promises, thread pools.
+
+Important Note:
+
+MRI (Matz’s Ruby Interpreter, the standard Ruby) has a Global Interpreter Lock (GIL), which means true parallelism in threads is limited for CPU-bound tasks.
+
+Threads are effective for I/O-bound operations like network requests or database queries.
+
+Example 1: Using Threads
+threads = []
+
+5.times do |i|
+  threads << Thread.new do
+    sleep(1)  # simulate work
+    puts "Thread #{i} finished"
+  end
+end
+
+threads.each(&:join)
+
+
+Runs 5 tasks concurrently.
+
+join ensures main thread waits for all threads to finish.
+
+Example 2: Using Fibers
+fiber = Fiber.new do
+  puts "Fiber started"
+  Fiber.yield
+  puts "Fiber resumed"
+end
+
+fiber.resume  # => Fiber started
+fiber.resume  # => Fiber resumed
+
+
+Fibers allow cooperative multitasking, manually yielding control between tasks.
+
+Example 3: Using Concurrent-Ruby Gem
+require 'concurrent-ruby'
+
+future = Concurrent::Future.execute { 2 + 3 }
+puts future.value  # => 5
+
+
+Runs code in a separate thread, returns result asynchronously.
+
+Concurrency in Rails
+
+Rails handles requests concurrently using:
+
+Puma server threads for web requests
+
+Background jobs (Sidekiq, Resque) to process tasks asynchronously
+
+Helps scale apps and handle multiple users efficiently.
+
+✅ Summary
+
+Concurrency = performing multiple tasks simultaneously or overlapping in time.
+
+Ruby tools: Threads, Fibers, Processes, Concurrent-Ruby.
+
+MRI Ruby has GIL, limiting CPU-bound thread parallelism.
+
+Use concurrency for I/O-bound tasks, background jobs, and web request handling.
+
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+68. What is the Global Interpreter Lock (GIL) in Ruby?
+
+Definition
+
+The Global Interpreter Lock (GIL) is a mutex that allows only one thread to execute Ruby code at a time in the standard Ruby interpreter (MRI — Matz’s Ruby Interpreter).
+
+Explanation
+
+Purpose:
+
+Ensures thread safety in MRI by preventing multiple native threads from executing Ruby bytecode simultaneously.
+
+Implications:
+
+CPU-bound tasks cannot run truly in parallel using threads in MRI.
+
+I/O-bound tasks (like HTTP requests, file operations, DB queries) can benefit from threading because the GIL is released during I/O.
+
+Workarounds:
+
+Use multiple processes (e.g., fork, Puma workers) for true parallelism.
+
+Use JRuby or TruffleRuby, which don’t have a GIL and allow true parallel threads.
+
+Example: Threading with GIL
+threads = []
+
+5.times do |i|
+  threads << Thread.new do
+    puts "Thread #{i} started"
+    sleep(1)  # I/O operation, GIL released
+    puts "Thread #{i} finished"
+  end
+end
+
+threads.each(&:join)
+
+
+CPU-bound operations like 10_000_000.times { |n| n * 2 } won’t run in parallel, because GIL allows only one thread to execute at a time.
+
+I/O operations (like sleep, DB calls) release the GIL, so threads can overlap and improve performance.
+
+✅ Summary
+
+GIL = ensures one Ruby thread executes at a time in MRI.
+
+Prevents true parallelism for CPU-bound tasks.
+
+Allows concurrency for I/O-bound tasks.
+
+Workarounds: use processes, JRuby, or TruffleRuby for parallel execution.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+69. How do threads work in Ruby, and when should you use them? 
+
+Definition
+
+A thread is a lightweight unit of execution within a Ruby process that can run code concurrently with other threads.
+
+Explanation
+
+Threads allow your program to perform multiple tasks seemingly at the same time.
+
+Ruby supports native threads in MRI (Matz’s Ruby Interpreter).
+
+Global Interpreter Lock (GIL): only one thread executes Ruby code at a time in MRI, but threads can still concurrently handle I/O operations.
+
+Threads are useful for:
+
+I/O-bound tasks (file operations, network calls, database queries)
+
+Background processing without blocking the main thread
+
+Improving responsiveness in applications
+
+Important: CPU-bound tasks in MRI do not run in true parallel because of GIL.
+
+Creating and Using Threads
+# Create multiple threads
+threads = []
+
+5.times do |i|
+  threads << Thread.new do
+    puts "Thread #{i} started"
+    sleep(1)  # simulate I/O
+    puts "Thread #{i} finished"
+  end
+end
+
+# Wait for all threads to finish
+threads.each(&:join)
+
+
+Thread.new creates a new thread.
+
+join ensures the main thread waits for all threads to finish.
+
+Example: I/O-bound Task with Threads
+urls = ["https://example.com/1", "https://example.com/2"]
+
+threads = urls.map do |url|
+  Thread.new do
+    response = Net::HTTP.get(URI(url))  # network call
+    puts "Fetched #{url}: #{response.size} bytes"
+  end
+end
+
+threads.each(&:join)
+
+
+Threads allow multiple HTTP requests to run concurrently, improving speed.
+
+When to Use Threads
+
+Use threads for tasks that wait for external resources (I/O).
+
+Avoid threads for CPU-intensive tasks in MRI — use processes instead.
+
+Rails uses threads in:
+
+Puma server to handle concurrent web requests
+
+Background jobs with Sidekiq (threads)
+
+✅ Summary
+
+Threads = lightweight units of execution in Ruby.
+
+Useful for concurrent I/O-bound tasks.
+
+MRI has GIL, so CPU-bound threads don’t run in true parallel.
+
+Always join threads to ensure proper execution and avoid premature exit.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+70. What is event-driven programming and how can you achieve it in Ruby?
+
+Definition
+
+Event-driven programming is a programming paradigm where the flow of the program is determined by events, such as:
+
+User actions (clicks, input)
+
+Messages from other programs
+
+Timers or scheduled tasks
+
+In this paradigm, event listeners (handlers) respond to events instead of executing code sequentially.
+
+Explanation
+
+The program waits for events and executes corresponding callbacks.
+
+Common use cases in Ruby:
+
+GUI applications (Tk, Shoes)
+
+Web applications (Action Cable in Rails)
+
+Background jobs or asynchronous messaging (EventMachine, Async, Sidekiq)
+
+Key components:
+
+Event source → generates an event (e.g., user click, HTTP request)
+
+Event handler / listener → code that runs in response to the event
+
+Example 1: Using EventMachine
+require 'eventmachine'
+
+EM.run do
+  EM.add_periodic_timer(1) do
+    puts "Tick: #{Time.now}"
+  end
+
+  EM.add_timer(5) do
+    puts "Stopping event loop..."
+    EM.stop
+  end
+end
+
+
+EM.run starts the event loop.
+
+add_periodic_timer triggers a callback every second.
+
+add_timer triggers a callback once after 5 seconds.
+
+The program reacts to timers instead of running sequentially.
+
+Example 2: Event-Driven WebSocket in Rails (Action Cable)
+# app/channels/chat_channel.rb
+class ChatChannel < ApplicationCable::Channel
+  def subscribed
+    stream_from "chat_channel"
+  end
+
+  def receive(data)
+    ActionCable.server.broadcast("chat_channel", message: data["message"])
+  end
+end
+
+
+Event source: Incoming WebSocket message
+
+Event handler: receive method broadcasts message
+
+Clients automatically react to incoming messages
+
+Benefits of Event-Driven Programming
+
+Efficient for I/O-heavy applications
+
+Non-blocking behavior → improves responsiveness
+
+Simplifies handling asynchronous tasks like background jobs, messaging, and timers
+
+Enables real-time features in web applications
+
+✅ Summary
+
+Event-driven programming = program flow is determined by events and callbacks.
+
+In Ruby, can use EventMachine, Async gem, Action Cable, or GUI frameworks.
+
+Ideal for I/O-bound, asynchronous, and real-time applications.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+71. Describe how to implement a DSL (Domain-Specific Language) in Ruby.
+
+Definition
+
+A DSL (Domain-Specific Language) is a specialized mini-language tailored to a specific domain or problem, built on top of Ruby to make code more readable and expressive.
+
+DSLs in Ruby are often internal, meaning they are built using Ruby syntax.
+
+Common examples: RSpec, Capybara, Rails routing (routes.rb).
+
+Explanation
+
+Ruby’s flexible syntax, blocks, and metaprogramming make it ideal for creating DSLs.
+
+Components of a DSL:
+
+Readable syntax resembling natural language.
+
+Internal DSL uses Ruby methods and blocks.
+
+Optional external DSL may use custom parsers (less common in Ruby).
+
+Benefits:
+
+Improves code readability for domain experts.
+
+Simplifies complex configurations.
+
+Reduces boilerplate code.
+
+Example 1: Simple Internal DSL for a Recipe
+class Recipe
+  def initialize(name, &block)
+    @name = name
+    @ingredients = []
+    instance_eval(&block) if block_given?
+  end
+
+  def ingredient(name, quantity)
+    @ingredients << { name: name, quantity: quantity }
+  end
+
+  def show
+    puts "Recipe: #{@name}"
+    @ingredients.each { |i| puts "#{i[:quantity]} of #{i[:name]}" }
+  end
+end
+
+# Using the DSL
+my_recipe = Recipe.new("Pancakes") do
+  ingredient "Flour", "2 cups"
+  ingredient "Milk", "1 cup"
+  ingredient "Eggs", "2"
+end
+
+my_recipe.show
+
+
+Output:
+
+Recipe: Pancakes
+2 cups of Flour
+1 cup of Milk
+2 of Eggs
+
+
+The block syntax makes it readable and expressive, like a mini-language.
+
+Example 2: DSL for Routing (like Rails)
+class Router
+  def initialize(&block)
+    @routes = []
+    instance_eval(&block)
+  end
+
+  def get(path, to:)
+    @routes << { method: "GET", path: path, to: to }
+  end
+
+  def show_routes
+    @routes.each { |r| puts "#{r[:method]} #{r[:path]} -> #{r[:to]}" }
+  end
+end
+
+Router.new do
+  get "/users", to: "users#index"
+  get "/posts", to: "posts#index"
+end.show_routes
+
+
+Output:
+
+GET /users -> users#index
+GET /posts -> posts#index
+
+
+Mimics Rails routing syntax using Ruby’s blocks and method calls.
+
+Techniques Used in Ruby DSLs
+
+Blocks (do...end) → for nested syntax
+
+instance_eval / class_eval → execute code in the context of an object/class
+
+Method chaining → e.g., find_by(name: "Sunil").first
+
+Metaprogramming → define methods dynamically for flexible DSLs
+
+✅ Summary
+
+DSL = a mini-language tailored to a specific domain, built in Ruby.
+
+Ruby makes DSLs easy using blocks, metaprogramming, and readable syntax.
+
+Benefits: readable, maintainable, expressive code for domain experts.
+
+Examples: RSpec, Rails routes, internal configuration DSLs.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+72. Explain Ruby’s memory model and how it impacts performance.
+
+Definition
+
+Ruby’s memory model defines how Ruby allocates, uses, and manages memory for objects, variables, and program execution.
+
+Includes object creation, heap memory, garbage collection, and stack management.
+
+Directly impacts performance, concurrency, and memory usage.
+
+Explanation
+1️⃣ Object Allocation
+
+Every Ruby object (strings, arrays, hashes, classes, etc.) is stored in heap memory.
+
+Immediate values (like integers, symbols, true, false, nil) are stored directly, not on the heap.
+
+Example:
+
+a = 100   # Fixnum (immediate value)
+b = "Hello"  # String object on heap
+
+2️⃣ Garbage Collection (GC)
+
+Ruby uses automatic garbage collection to free memory of objects no longer referenced.
+
+Modern Ruby (MRI 2.1+) uses generational GC, dividing objects into:
+
+Young generation → recently created objects
+
+Old generation → long-lived objects
+
+Impact on performance:
+
+Frequent object creation leads to more GC cycles, which can slow down performance.
+
+Reducing temporary objects improves memory and speed.
+
+3️⃣ Stack and Heap
+
+Stack → stores local variables and method calls
+
+Heap → stores objects and their data
+
+Excessive recursion or too many objects can lead to stack overflow or memory bloat.
+
+4️⃣ Symbols vs Strings
+
+Symbols are immutable and reused → lower memory usage for repeated identifiers.
+
+Strings are mutable → each instance consumes separate memory unless frozen.
+
+5️⃣ Memory Profiling Tools
+
+ObjectSpace → inspect objects in memory
+
+GC.stat → analyze garbage collector stats
+
+memory_profiler gem → detailed memory usage
+
+Example: Avoiding Memory Bloat
+# Bad: creates new string every iteration
+100_000.times { "user_#{rand(1000)}" }
+
+# Good: use symbols or frozen strings
+100_000.times { :"user_#{rand(1000)}" }  # symbols reused
+100_000.times { "user_#{rand(1000)}".freeze }  # frozen string
+
+
+Reduces heap allocations and GC pressure.
+
+Impact on Performance
+
+Object creation → too many temporary objects → slower execution.
+
+GC cycles → frequent collection → pauses execution.
+
+Mutable objects → memory duplication → higher memory consumption.
+
+I/O-bound operations → memory-efficient handling (e.g., streaming vs loading full file).
+
+✅ Summary
+
+Ruby memory model involves heap (objects), stack (local variables), and immediate values.
+
+Garbage collection frees unreferenced objects but can affect performance if overused.
+
+Use symbols, frozen objects, and object reuse to optimize memory.
+
+Proper memory management improves speed, scalability, and resource usage in Ruby/Rails apps.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+73. How does Ruby handle monkey patching and what are its potential pitfalls?
+
+Definition
+
+Monkey patching is the process of modifying or extending existing classes or modules at runtime, even core Ruby classes like String, Array, or Hash.
+
+Allows developers to add new methods or override existing ones.
+
+Explanation
+
+Ruby’s open classes allow this flexibility.
+
+Common use cases:
+
+Add helper methods to core classes
+
+Fix bugs or extend library functionality
+
+Risks / Pitfalls:
+
+Unexpected behavior → changes affect all code using the class
+
+Compatibility issues → conflicts with gems or future Ruby versions
+
+Maintenance challenges → difficult for team members to understand modifications
+
+Example 1: Adding a Method to String
+class String
+  def shout
+    self.upcase + "!"
+  end
+end
+
+puts "hello".shout  # => "HELLO!"
+
+
+Adds a new method shout to all String objects.
+
+Example 2: Overriding a Core Method (Risky)
+class Array
+  def first
+    "I will always return this!"
+  end
+end
+
+puts [1,2,3].first  # => "I will always return this!"
+
+
+Overrides Array#first globally → breaks normal array behavior.
+
+Can cause bugs in other parts of the application or gems.
+
+Best Practices for Monkey Patching
+
+Avoid if possible; prefer refinements or subclassing.
+
+Use refine to scope changes locally:
+
+module StringExtensions
+  refine String do
+    def shout
+      self.upcase + "!"
+    end
+  end
+end
+
+using StringExtensions
+puts "hello".shout  # => "HELLO!"
+
+
+Outside this scope, String remains unmodified.
+
+Document clearly if monkey patching is necessary.
+
+Only modify methods you fully control or understand.
+
+✅ Summary
+
+Monkey patching = dynamically modifying or extending existing classes/modules.
+
+Powerful, but can cause unexpected behavior, conflicts, and maintenance issues.
+
+Prefer refinements or subclasses for safer alternatives.
+
+Use cautiously in production code.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+

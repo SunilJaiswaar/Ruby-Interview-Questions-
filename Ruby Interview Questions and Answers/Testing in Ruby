@@ -1,0 +1,414 @@
+58. How do you write tests in Ruby with Minitest or RSpec?
+
+Definition
+
+Minitest: A lightweight, Ruby standard library for testing.
+
+RSpec: A popular Ruby testing framework using Behavior-Driven Development (BDD) syntax.
+
+Both are used to write automated tests for models, controllers, and other code.
+
+Explanation
+
+Testing ensures your code works correctly and prevents regressions.
+
+Rails supports Minitest by default.
+
+RSpec is widely used in the community because of readable syntax and rich features.
+
+1️⃣ Minitest Example
+
+Model Test (test/models/user_test.rb)
+
+require "test_helper"
+
+class UserTest < ActiveSupport::TestCase
+  def setup
+    @user = User.new(name: "Sunil", email: "sunil@example.com")
+  end
+
+  test "should be valid" do
+    assert @user.valid?
+  end
+
+  test "name should be present" do
+    @user.name = ""
+    assert_not @user.valid?
+  end
+end
+
+
+Run Tests:
+
+rails test
+
+
+assert → passes if condition is true
+
+assert_not → passes if condition is false
+
+2️⃣ RSpec Example
+
+Install RSpec:
+
+# Gemfile
+group :development, :test do
+  gem 'rspec-rails'
+end
+
+bundle install
+rails generate rspec:install
+
+
+Model Spec (spec/models/user_spec.rb)
+
+require 'rails_helper'
+
+RSpec.describe User, type: :model do
+  before do
+    @user = User.new(name: "Sunil", email: "sunil@example.com")
+  end
+
+  it "is valid with valid attributes" do
+    expect(@user).to be_valid
+  end
+
+  it "is not valid without a name" do
+    @user.name = ""
+    expect(@user).not_to be_valid
+  end
+end
+
+
+Run Tests:
+
+bundle exec rspec
+
+
+expect(...).to → passes if condition is true
+
+expect(...).not_to → passes if condition is false
+
+Key Differences: Minitest vs RSpec
+Feature	Minitest	RSpec
+Syntax	xUnit style (assert)	BDD style (expect)
+Readability	Less descriptive	Highly readable
+Popular in Rails	Default in Rails	Very popular in community
+✅ Summary
+
+Minitest = built-in, lightweight, xUnit style.
+
+RSpec = popular, BDD style, more expressive.
+
+Use before/setup hooks, assertions/expectations, and organized test files.
+
+Helps ensure code correctness and prevents regressions.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+59. Explain Behavior-Driven Development (BDD) with Ruby.
+
+Definition
+
+Behavior-Driven Development (BDD) is a software development approach where you write tests based on the expected behavior of an application before writing the actual code.
+In Ruby, BDD is commonly implemented using RSpec or Cucumber.
+
+Explanation
+
+Focuses on what the application should do rather than how it is implemented.
+
+Encourages collaboration between developers, testers, and non-technical stakeholders.
+
+BDD tests are written in human-readable format, making them easy to understand.
+
+Promotes test-driven development (TDD), but emphasizes behavior and outcomes.
+
+Key Concepts
+
+Feature / Scenario – What behavior is expected
+
+Given / When / Then – Describe steps of a scenario
+
+Given → Initial context
+
+When → Action performed
+
+Then → Expected outcome
+
+Example 1: Using RSpec
+
+RSpec Model Spec for User Signup:
+
+require 'rails_helper'
+
+RSpec.describe User, type: :model do
+  it "is valid with a name and email" do
+    user = User.new(name: "Sunil", email: "sunil@example.com")
+    expect(user).to be_valid
+  end
+
+  it "is not valid without a name" do
+    user = User.new(name: "", email: "sunil@example.com")
+    expect(user).not_to be_valid
+  end
+end
+
+
+Describes expected behavior of the User model.
+
+Example 2: Using Cucumber
+
+Feature File (features/user_signup.feature)
+
+Feature: User Signup
+
+  Scenario: User signs up with valid info
+    Given I am on the signup page
+    When I fill in valid name and email
+    And I submit the form
+    Then I should see "Welcome, Sunil!"
+
+
+Steps map to Ruby code definitions that perform actions and check outcomes.
+
+Benefits of BDD
+
+Improved communication between technical and non-technical team members.
+
+Documentation – tests double as human-readable docs.
+
+Higher test coverage and confidence in application behavior.
+
+Encourages clean, maintainable code.
+
+✅ Summary
+
+BDD = write tests based on expected behavior before code.
+
+Uses RSpec or Cucumber in Ruby.
+
+Focuses on outcomes, collaboration, and readable tests.
+
+Improves code quality, test coverage, and team communication.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+60 . What is Test-Driven Development (TDD) and how do you apply it in Ruby?
+
+Definition
+
+Test-Driven Development (TDD) is a software development approach where you write tests before writing the actual code.
+The cycle ensures that code is implemented to pass the tests, leading to more reliable and maintainable software.
+
+Explanation
+
+TDD follows the Red-Green-Refactor cycle:
+
+Red → Write a failing test for a new feature.
+
+Green → Write minimal code to make the test pass.
+
+Refactor → Clean up code while ensuring tests still pass.
+
+In Ruby, TDD is commonly implemented using Minitest or RSpec.
+
+Ensures high test coverage, prevents regressions, and improves code design.
+
+Example: Using RSpec
+Step 1: Write a Failing Test (Red)
+# spec/models/calculator_spec.rb
+require 'rails_helper'
+
+RSpec.describe Calculator do
+  it "adds two numbers correctly" do
+    calc = Calculator.new
+    expect(calc.add(2, 3)).to eq(5)
+  end
+end
+
+Step 2: Write Minimal Code to Pass the Test (Green)
+# app/models/calculator.rb
+class Calculator
+  def add(a, b)
+    a + b
+  end
+end
+
+Step 3: Refactor (if needed)
+
+The code is simple here, but in larger apps, you can refactor without breaking tests.
+
+Benefits of TDD
+
+Ensures code works as expected before deployment.
+
+Improves code quality and design.
+
+Reduces bugs and prevents regressions.
+
+Documentation – tests describe expected behavior.
+
+✅ Summary
+
+TDD = write tests first, code later.
+
+Cycle: Red (fail) → Green (pass) → Refactor.
+
+Common in Ruby using Minitest or RSpec.
+
+Promotes clean, reliable, maintainable code.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+61. What is a Mock, and how is it used in testing?
+
+Definition
+
+A mock is a simulated object used in tests to imitate the behavior of real objects.
+It allows you to test code in isolation without relying on actual dependencies, like databases, APIs, or external services.
+
+Explanation
+
+Mocks are part of unit testing, ensuring that you test only one piece of code at a time.
+
+They are often used to:
+
+Replace external services (APIs, email services, payment gateways).
+
+Simulate methods or responses of objects.
+
+Verify that certain methods are called with expected arguments.
+
+In Ruby, RSpec provides built-in support for mocks using double and allow/expect.
+
+Example 1: Using RSpec Mock (double)
+RSpec.describe OrderProcessor do
+  it "sends confirmation email after order is processed" do
+    mailer = double("Mailer")  # create a mock object
+    expect(mailer).to receive(:send_email).with("user@example.com") # expectation
+
+    processor = OrderProcessor.new(mailer)
+    processor.process_order("user@example.com")  # calls send_email on mock
+  end
+end
+
+
+OrderProcessor class:
+
+class OrderProcessor
+  def initialize(mailer)
+    @mailer = mailer
+  end
+
+  def process_order(email)
+    # process order logic
+    @mailer.send_email(email)
+  end
+end
+
+
+Here, we don’t send a real email, but verify that send_email is called.
+
+Example 2: Using allow for Mock Behavior
+user = double("User")
+allow(user).to receive(:admin?).and_return(true)
+
+puts user.admin?  # => true
+
+
+allow sets the expected return value without executing real code.
+
+Benefits of Using Mocks
+
+Isolates code under test → better unit tests.
+
+Faster tests → no need to call external services.
+
+Reliable tests → avoids failures due to external factors.
+
+Allows behavior verification → ensures certain methods are called.
+
+✅ Summary
+
+Mock = simulated object used in tests to imitate real behavior.
+
+Used for unit testing to isolate code and avoid external dependencies.
+
+In Ruby/RSpec, use double, allow, expect to create mocks.
+
+Improves test reliability, speed, and accuracy.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+62. Describe the difference between unit tests and integration tests.
+
+Definition
+
+Unit Test: Tests a single piece of code (like a method or model) in isolation.
+
+Integration Test: Tests how multiple components work together, such as models, controllers, and views interacting.
+
+Explanation
+Feature	Unit Test	Integration Test
+Scope	One method/class	Multiple components or the whole system
+Purpose	Verify individual unit works correctly	Verify interaction between units works
+Dependencies	Isolated; often uses mocks/stubs	Real components; minimal mocking
+Speed	Fast	Slower than unit tests
+Example Tools (Rails)	Minitest, RSpec model/controller specs	RSpec request specs, Capybara, system tests
+Example 1: Unit Test
+
+Test model validation (spec/models/user_spec.rb):
+
+RSpec.describe User, type: :model do
+  it "is valid with name and email" do
+    user = User.new(name: "Sunil", email: "sunil@example.com")
+    expect(user).to be_valid
+  end
+end
+
+
+Tests only the User model.
+
+Example 2: Integration Test
+
+Test user signup flow (spec/requests/user_signup_spec.rb):
+
+RSpec.describe "UserSignups", type: :request do
+  it "allows a user to sign up" do
+    post "/users", params: { user: { name: "Sunil", email: "sunil@example.com", password: "password" } }
+    expect(response).to redirect_to(root_path)
+    follow_redirect!
+    expect(response.body).to include("Welcome, Sunil")
+  end
+end
+
+
+Tests controller, model, and views together.
+
+Key Points
+
+Unit tests = focus on one piece of code; fast and isolated.
+
+Integration tests = focus on how components work together; slower but cover real scenarios.
+
+Rails encourages both types of tests for reliable, maintainable apps.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+

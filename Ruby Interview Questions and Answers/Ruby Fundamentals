@@ -1,0 +1,828 @@
+1. What is Ruby, and why is it popular for web development?
+
+Definition: 
+
+Ruby is a dynamic, open-source, object-oriented programming language created by Yukihiro Matsumoto in the mid-1990s. It focuses on simplicity and productivity, with a syntax that is easy to read and write.
+
+Explanation:
+
+Ruby is designed to make programmers happy by being clean and human-friendly.
+
+It follows the principle of “least surprise”, meaning code behaves as expected.
+
+Ruby is fully object-oriented — everything in Ruby (numbers, strings, classes) is an object.
+
+It became popular in web development mainly because of the Ruby on Rails framework, which allows developers to build scalable web applications quickly.
+
+Rails promotes convention over configuration and don’t repeat yourself (DRY) principles, which reduce boilerplate code.
+
+Example:
+
+A simple Ruby program:
+
+# Hello World in Ruby
+puts "Hello, World!"
+
+# A simple class in Ruby
+class User
+  attr_accessor :name
+
+  def initialize(name)
+    @name = name
+  end
+
+  def greet
+    "Hello, #{@name}!"
+  end
+end
+
+user = User.new("Sunil")
+puts user.greet  # Output: Hello, Sunil!
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+2. How do you create a Ruby script file and execute it on a command line?
+Definition
+
+A Ruby script file is a text file containing Ruby code with the .rb extension. It can be executed directly from the command line using the ruby command.
+
+Explanation
+
+To run Ruby code outside of Rails or IRB (Interactive Ruby), you put your code inside a file.
+
+Ruby files usually end with .rb.
+
+You then use the ruby interpreter in your terminal/command line to run that file.
+
+This is how standalone Ruby programs, utilities, or scripts are executed.
+
+Example
+
+Create a file called hello.rb:
+
+# hello.rb
+puts "Hello from Ruby script!"
+
+
+Open terminal and run the script:
+
+ruby hello.rb
+
+
+Output:
+
+Hello from Ruby script!
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+3. What are the basic data types in Ruby?
+
+Definition
+
+In Ruby, data types represent different kinds of values that can be stored and manipulated in a program.
+
+Explanation
+
+Ruby is dynamically typed, meaning you don’t need to declare a variable’s type—it’s assigned automatically at runtime.
+The most common/basic data types in Ruby are:
+
+Numbers
+
+Integers (Fixnum, Bignum → now unified as Integer)
+
+Floats (decimal numbers)
+
+Strings
+
+Text enclosed in quotes ("Hello" or 'World').
+
+Symbols
+
+Lightweight, immutable identifiers starting with : (e.g., :name).
+
+Booleans
+
+true and false values.
+
+Nil
+
+Represents “nothing” or “no value” (nil).
+
+Arrays
+
+Ordered list of values, e.g., [1, 2, 3].
+
+Hashes
+
+Key-value pairs, like dictionaries in Python, e.g., {name: "Sunil", age: 25}.
+
+Example
+# Numbers
+age = 25         # Integer
+price = 99.99    # Float
+
+# String
+name = "Sunil"
+
+# Symbol
+role = :developer
+
+# Boolean
+is_active = true
+
+# Nil
+middle_name = nil
+
+# Array
+fruits = ["apple", "banana", "mango"]
+
+# Hash
+user = {name: "Sunil", age: 25, city: "Mumbai"}
+
+puts age        # => 25
+puts fruits[1]  # => banana
+puts user[:city] # => Mumbai
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+4. Explain the difference between symbols and strings in Ruby.
+
+Definition
+
+String: A sequence of characters used to represent text.
+
+Symbol: A lightweight, immutable identifier (starts with a :) often used as a name, key, or label.
+
+Explanation
+
+Strings are mutable (they can be changed) and every time you use a string, a new object is created in memory.
+
+Symbols are immutable (cannot be changed once created) and are reused — meaning the same symbol always refers to the same object in memory.
+
+Symbols are faster and more memory-efficient when used as identifiers (like hash keys).
+
+Strings are used when you need to manipulate or process actual text.
+
+Symbols are used when you just need a name or a constant identifier.
+
+Example
+# String Example
+str1 = "hello"
+str2 = "hello"
+
+puts str1.object_id  # => Different object ID
+puts str2.object_id  # => Different object ID
+
+# Symbol Example
+sym1 = :hello
+sym2 = :hello
+
+puts sym1.object_id  # => Same object ID
+puts sym2.object_id  # => Same object ID
+
+# Usage in Hash
+user_with_string = {"name" => "Sunil"}
+user_with_symbol = {name: "Sunil"}  # Preferred way
+
+puts user_with_string["name"]  # => Sunil
+puts user_with_symbol[:name]   # => Sunil
+
+
+👉 Key point: Use strings for text you’ll manipulate, and symbols for identifiers/keys where immutability and efficiency matter.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+5. How are constants declared and what is their scope in Ruby?
+
+Definition
+
+A constant in Ruby is a variable whose value is meant to remain unchanged during program execution. Constants are declared by starting the name with an uppercase letter (A–Z).
+
+Explanation
+
+Declaration: Any identifier that begins with a capital letter (e.g., PI = 3.14, MAX_USERS = 100) is treated as a constant.
+
+Reassignment: Ruby allows reassigning a constant, but it gives a warning (not an error).
+
+Scope:
+
+Constants follow lexical (nested) scope.
+
+They can be defined at different levels:
+
+Global constants → defined outside any class/module, accessible anywhere.
+
+Class/module constants → defined inside a class/module, accessible with the scope resolution operator (::).
+
+Accessing: Use :: to access a constant from outside its scope.
+
+Example
+# Global constant
+PI = 3.14159
+
+# Class constant
+class Circle
+  RADIUS = 10
+
+  def area
+    PI * RADIUS * RADIUS  # Can access global + class constants
+  end
+end
+
+circle = Circle.new
+puts circle.area   # => 314.159
+
+# Access class constant directly
+puts Circle::RADIUS  # => 10
+
+# Reassigning constant (not recommended)
+PI = 3.14   # Warning: already initialized constant PI
+
+
+👉 Key point:
+
+Constants are intended to be unchangeable.
+
+Their scope is determined by where they are defined (global, class, or module).
+
+Use :: to reference them from outside.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+6. Explain the use of ‘require’ and ‘include’ in Ruby.
+
+Definition
+
+require: Loads external files or libraries into a Ruby program so their code can be used.
+
+include: Mixes a module’s methods into a class, making them available as instance methods.
+
+Explanation
+
+require
+
+Used to bring in Ruby files (.rb) or libraries (gems).
+
+Ensures the file is loaded only once.
+
+Without require, your program wouldn’t know about external code.
+
+include
+
+Used inside a class to import a module’s methods.
+
+Methods from the module become instance methods of the class.
+
+It’s a way to achieve multiple inheritance in Ruby (since Ruby doesn’t support direct multiple inheritance).
+
+Example
+# math_utils.rb
+module MathUtils
+  def square(n)
+    n * n
+  end
+end
+
+# main.rb
+require './math_utils'   # Load external file
+
+class Calculator
+  include MathUtils      # Add module methods as instance methods
+end
+
+calc = Calculator.new
+puts calc.square(5)      # => 25
+
+
+👉 In this example:
+
+require loads the file math_utils.rb.
+
+include brings square into Calculator as an instance method.
+
+🔑 Key Difference:
+
+require → Load code (files/libraries).
+
+include → Mix module methods into a class.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+7. What are Ruby iterators and how do they work?
+
+Definition
+
+In Ruby, iterators are methods that repeatedly execute a block of code for each element in a collection (like an array or hash).
+
+Explanation
+
+Iterators are built-in methods that “loop through” elements without needing explicit for or while loops.
+
+They use blocks (do...end or {...}) to pass code into the method.
+
+The most common iterators are:
+
+each → loops through every element.
+
+map/collect → transforms each element and returns a new array.
+
+select/filter → picks elements based on a condition.
+
+times → repeats a block a given number of times.
+
+Iterators make code cleaner, shorter, and more readable than traditional loops.
+
+Example
+# Using each
+[1, 2, 3].each do |num|
+  puts num * 2
+end
+# Output: 2, 4, 6
+
+# Using map
+squares = [1, 2, 3, 4].map { |n| n * n }
+puts squares.inspect  # => [1, 4, 9, 16]
+
+# Using select
+evens = [1, 2, 3, 4, 5, 6].select { |n| n.even? }
+puts evens.inspect    # => [2, 4, 6]
+
+# Using times
+3.times { puts "Hello Ruby" }
+# Output: Hello Ruby (3 times)
+
+
+👉 Key point: Iterators are Ruby’s elegant way of looping, using blocks instead of manual loop control.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+8. How are errors handled in Ruby?
+
+Definition
+
+In Ruby, errors (also called exceptions) are handled using the begin...rescue...ensure block. This prevents a program from crashing when something goes wrong.
+
+Explanation
+
+When Ruby encounters an error, it raises an exception (like ZeroDivisionError, NoMethodError).
+
+If not handled, the program stops and shows an error message.
+
+To handle errors:
+
+Use begin to start a block of code.
+
+Use rescue to catch the error and handle it.
+
+Optionally use ensure for code that must run no matter what (like cleanup).
+
+Use raise to explicitly throw an error.
+
+This makes programs more robust and reliable.
+
+Example
+begin
+  num = 10 / 0   # This will raise ZeroDivisionError
+rescue ZeroDivisionError => e
+  puts "Error: Division by zero is not allowed!"
+  puts "Exception message: #{e.message}"
+ensure
+  puts "This will always run (cleanup code)."
+end
+
+
+Output:
+
+Error: Division by zero is not allowed!
+Exception message: divided by 0
+This will always run (cleanup code).
+
+
+👉 Key point:
+
+Use begin...rescue to catch and handle exceptions.
+
+Use ensure for cleanup.
+
+Use raise to trigger custom errors.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+9. Describe the difference between local, instance, and class variables.
+
+Definition
+
+Local variable: A variable that exists only within the method or block where it is defined.
+
+Instance variable: A variable that belongs to a specific object (prefixed with @).
+
+Class variable: A variable that is shared across all instances of a class (prefixed with @@).
+
+Explanation
+
+Local Variables (name)
+
+Start with a lowercase letter or _.
+
+Exist only inside a method/block.
+
+Cannot be accessed outside their scope.
+
+Instance Variables (@name)
+
+Belong to a specific object (instance of a class).
+
+Each object has its own copy.
+
+Used to store object-specific data.
+
+Class Variables (@@name)
+
+Shared across all objects of the same class.
+
+Changing it in one object affects all instances.
+
+Useful for keeping class-wide information (like count of objects).
+
+Example
+class Person
+  @@count = 0   # Class variable
+
+  def initialize(name)
+    @name = name   # Instance variable
+    @@count += 1
+  end
+
+  def display
+    local_var = "Hello"   # Local variable
+    puts "#{local_var}, my name is #{@name}"
+  end
+
+  def self.total_people
+    @@count
+  end
+end
+
+p1 = Person.new("Sunil")
+p2 = Person.new("Kirti")
+
+p1.display   # => Hello, my name is Sunil
+p2.display   # => Hello, my name is Kirti
+
+puts Person.total_people  # => 2
+
+
+👉 Key point:
+
+Local → temporary, inside methods/blocks.
+
+Instance → unique to each object.
+
+Class → shared across all objects of a class.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+10. What are Ruby’s accessor methods?
+
+Definition
+
+In Ruby, accessor methods are special methods used to read and/or write instance variables of a class. Ruby provides built-in helpers:
+
+attr_reader → creates a getter method.
+
+attr_writer → creates a setter method.
+
+attr_accessor → creates both getter and setter methods.
+
+Explanation
+
+Normally, instance variables (@name, @age) are private and cannot be accessed directly outside the class.
+
+To access or modify them, we need getter (read) and setter (write) methods.
+
+Instead of writing them manually, Ruby gives shortcuts with attr_reader, attr_writer, and attr_accessor.
+
+This makes code shorter, cleaner, and more readable.
+
+Example
+class User
+  # Accessor methods
+  attr_reader :name       # getter only
+  attr_writer :email      # setter only
+  attr_accessor :age      # both getter + setter
+
+  def initialize(name, email, age)
+    @name = name
+    @email = email
+    @age = age
+  end
+end
+
+u = User.new("Sunil", "sunil@example.com", 25)
+
+# Using getter
+puts u.name      # => Sunil
+
+# Using setter
+u.email = "new_email@example.com"
+
+# Using both getter + setter
+u.age = 26
+puts u.age       # => 26
+
+
+👉 Key point:
+
+attr_reader → read-only
+
+attr_writer → write-only
+
+attr_accessor → read + write
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+11. How does garbage collection work in Ruby?
+
+Definition
+
+Garbage Collection (GC) in Ruby is an automatic memory management system that reclaims memory occupied by objects that are no longer accessible in the program.
+
+Explanation
+
+Ruby creates many objects during execution (strings, arrays, hashes, etc.).
+
+When objects are no longer referenced by any variable, they become unreachable.
+
+Garbage Collector (GC) automatically frees that memory so it can be reused.
+
+Ruby (especially CRuby/MRI) uses a Mark-and-Sweep algorithm:
+
+Mark phase: Marks all objects that are still in use (reachable).
+
+Sweep phase: Frees the memory of unmarked (unreachable) objects.
+
+GC helps prevent memory leaks but may pause program execution briefly.
+
+Developers usually don’t manage memory manually, but Ruby provides methods to interact with GC (like GC.start).
+
+Example
+def create_object
+  str = "Hello World!"   # A new string object is created
+end
+
+create_object
+# After the method ends, 'str' is no longer accessible
+# => The string object is now eligible for garbage collection
+
+# Manually trigger GC (not usually needed)
+GC.start
+puts "Garbage collection run manually!"
+
+
+👉 Key point:
+
+Ruby GC automatically manages memory.
+
+Uses Mark-and-Sweep to clear unused objects.
+
+Developers rarely need to interfere, but GC.start can force it if needed.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+12. Explain the difference between ‘gets.chomp’ and ‘gets.strip’.
+
+Definition
+
+gets: Reads input from the user (including the newline \n when Enter is pressed).
+
+chomp: Removes only the trailing newline character (\n) from the end of the string.
+
+strip: Removes all leading and trailing whitespace characters, including spaces, tabs, and newlines.
+
+Explanation
+
+When you use gets, the input includes the Enter key (\n).
+
+chomp is useful if you just want to remove that single newline.
+
+strip is more powerful—it removes not only the newline but also extra spaces and tabs around the string.
+
+Use chomp when you’re sure you only need to remove the newline.
+
+Use strip when you want a “clean” string without any leading/trailing whitespace.
+
+Example
+# Suppose user types: " Sunil  " (with spaces around) and presses Enter
+
+input1 = gets.chomp   # => " Sunil  "   (newline removed, spaces kept)
+input2 = gets.strip   # => "Sunil"      (newline + spaces removed)
+
+puts "With chomp: '#{input1}'"
+puts "With strip: '#{input2}'"
+
+
+Output (if user entered " Sunil "):
+
+With chomp: ' Sunil  '
+With strip: 'Sunil'
+
+
+👉 Key point:
+
+chomp → removes only newline (\n).
+
+strip → removes all surrounding whitespace (spaces, tabs, newlines).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+13. What is the role of self in Ruby?
+
+Definition
+
+In Ruby, self is a special keyword that always refers to the current object (the object that is receiving the method call).
+
+Explanation
+
+The meaning of self depends on where it is used:
+
+Inside an instance method → self refers to the instance of the class (the object).
+
+Inside a class definition, but outside methods → self refers to the class itself.
+
+With method definitions (def self.method) → defines a class method.
+
+self helps to:
+
+Differentiate between instance variables and local variables.
+
+Call other methods on the same object.
+
+Define class-level behavior.
+
+Example
+class Person
+  attr_accessor :name
+
+  def initialize(name)
+    @name = name
+  end
+
+  # Instance method
+  def greet
+    puts "Hello, my name is #{self.name}"  # 'self' refers to the instance
+  end
+
+  # Class method
+  def self.info
+    puts "I am the Person class"           # 'self' refers to the class
+  end
+end
+
+p1 = Person.new("Sunil")
+p1.greet         # => Hello, my name is Sunil
+
+Person.info      # => I am the Person class
+
+
+👉 Key point:
+
+Inside instance methods → self = current object (e.g., p1).
+
+Inside class context → self = the class itself (Person).
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+14. Explain the principle of ‘Convention over Configuration’ in the context of Ruby
+
+Definition
+
+Convention over Configuration (CoC) is a design principle in Ruby on Rails where the framework makes assumptions about how things should work, so developers only need to specify unconventional parts of their code.
+
+Explanation
+
+Normally, frameworks require lots of configuration (XML, YAML, etc.) to connect different parts (models, views, controllers, database).
+
+Rails follows sensible defaults (conventions), so developers don’t need to write repetitive configuration.
+
+This reduces boilerplate code, increases productivity, and makes applications more consistent.
+
+If you follow Rails naming and folder structure conventions, everything just works.
+
+You can still override the conventions with explicit configuration when needed.
+
+Key conventions in Rails:
+
+A model named User maps to a database table called users.
+
+A controller named UsersController will look for views in app/views/users/.
+
+Primary key is assumed to be id.
+
+Foreign keys are named as modelname_id (e.g., user_id).
+
+Example
+# Model
+class User < ApplicationRecord
+end
+
+# By convention:
+# -> Looks for 'users' table in DB
+# -> Expects 'id' as primary key
+# -> Will map UsersController to app/views/users/
+
+# Controller
+class UsersController < ApplicationController
+  def index
+    @users = User.all
+  end
+end
+
+# View (app/views/users/index.html.erb)
+<% @users.each do |user| %>
+  <p><%= user.name %></p>
+<% end %>
+
+
+👉 No extra configuration is needed because Rails knows the conventions.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+15. How does Ruby support metaprogramming?
+
+Definition
+
+Metaprogramming in Ruby is the ability to write code that can create, modify, or extend other code at runtime.
+
+Explanation
+
+Ruby treats classes and methods as objects, which makes it highly flexible.
+
+This allows developers to dynamically:
+
+Define methods (define_method).
+
+Call methods by name (send).
+
+Intercept missing methods (method_missing).
+
+Open existing classes and modify them (monkey patching).
+
+Use eval to run code stored in strings.
+
+Metaprogramming is useful for writing DSLs (Domain-Specific Languages), dynamic APIs, and reducing repetitive code.
+
+Rails itself uses metaprogramming heavily (e.g., belongs_to, validates, has_many are dynamically defined methods).
+
+Example
+# 1. Dynamically defining a method
+class User
+  define_method(:greet) do |name|
+    "Hello, #{name}!"
+  end
+end
+
+u = User.new
+puts u.greet("Sunil")   # => Hello, Sunil!
+
+# 2. Using send to call a method by name
+puts u.send(:greet, "Kirti")  # => Hello, Kirti
+
+# 3. method_missing example
+class Dynamic
+  def method_missing(method, *args)
+    "You tried to call #{method} with #{args.inspect}"
+  end
+end
+
+d = Dynamic.new
+puts d.anything("test")  # => You tried to call anything with ["test"]
+
+
+👉 Key point: Ruby supports metaprogramming through features like define_method, send, method_missing, and reopening classes, making it highly dynamic and flexible.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+

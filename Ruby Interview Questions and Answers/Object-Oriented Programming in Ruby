@@ -1,0 +1,619 @@
+16. Define classes and modules in Ruby.
+
+Question: Define classes and modules in Ruby
+Definition
+
+Class: A blueprint for creating objects. It groups related data (attributes) and behavior (methods) together.
+
+Module: A collection of methods and constants that can be shared across multiple classes. Unlike classes, modules cannot be instantiated.
+
+Explanation
+
+Classes
+
+Created using the class keyword.
+
+Can have attributes (@variables) and methods (def).
+
+Objects are created from classes using .new.
+
+Supports inheritance (class Child < Parent).
+
+Modules
+
+Created using the module keyword.
+
+Cannot be instantiated (no .new).
+
+Used for namespacing (to avoid name clashes) and mixins (sharing methods across classes).
+
+Added to classes using include (instance methods) or extend (class methods).
+
+Example
+# Class Example
+class Person
+  attr_accessor :name
+
+  def initialize(name)
+    @name = name
+  end
+
+  def greet
+    "Hello, my name is #{@name}"
+  end
+end
+
+p1 = Person.new("Sunil")
+puts p1.greet   # => Hello, my name is Sunil
+
+
+# Module Example
+module Greetable
+  def say_hello
+    "Hello from module!"
+  end
+end
+
+class User
+  include Greetable   # mixin adds module methods as instance methods
+end
+
+u = User.new
+puts u.say_hello      # => Hello from module!
+
+
+👉 Key Point:
+
+Classes → create objects (blueprints).
+
+Modules → reusable collections of methods/constants (no objects).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+17. How does inheritance work in Ruby?
+
+Definition
+
+Inheritance in Ruby is a way for a class (child class) to use the properties and methods of another class (parent class).
+
+Explanation
+
+Ruby supports single inheritance (a class can inherit from only one parent class).
+
+The < symbol is used to define inheritance.
+
+The child class can:
+
+Use methods from the parent class.
+
+Override parent methods with its own version.
+
+Use super to call the parent’s method inside the child’s version.
+
+Inheritance helps in code reuse and extending functionality.
+
+Example
+# Parent class
+class Animal
+  def speak
+    "I make a sound"
+  end
+end
+
+# Child class
+class Dog < Animal
+  def speak
+    super + " and I bark!"   # call parent method with 'super'
+  end
+end
+
+# Another child class
+class Cat < Animal
+  def speak
+    "Meow!"
+  end
+end
+
+dog = Dog.new
+puts dog.speak   # => I make a sound and I bark!
+
+cat = Cat.new
+puts cat.speak   # => Meow!
+
+
+👉 Key Points:
+
+Dog and Cat inherit from Animal.
+
+They can override methods.
+
+super lets you call the parent’s method to extend behavior.
+
+⚡ Bonus fact: If Ruby needs to look up a method, it follows the method lookup path (child → parent → included modules → Object → Kernel → BasicObject).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+18 . What is method overriding in Ruby?
+
+Definition
+
+Method overriding in Ruby means redefining a method in a child class that already exists in its parent class.
+
+Explanation
+
+When a method with the same name exists in both parent and child, Ruby will use the child class’s version.
+
+This allows the child class to customize or extend the behavior of the parent class.
+
+You can still call the parent class’s version using the super keyword.
+
+Example
+# Parent class
+class Vehicle
+  def start
+    "Vehicle is starting..."
+  end
+end
+
+# Child class
+class Car < Vehicle
+  def start
+    super + " Car engine is running!"   # extend parent behavior
+  end
+end
+
+v = Vehicle.new
+puts v.start   # => Vehicle is starting...
+
+c = Car.new
+puts c.start   # => Vehicle is starting... Car engine is running!
+
+
+👉 Key Points:
+
+Child method replaces parent method → this is overriding.
+
+super lets you still use the parent method if needed.
+
+Useful for customizing behavior in subclasses.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+19 . Explain the use of ‘super’ in Ruby’s classes.
+
+Definition
+
+In Ruby, super is a keyword used inside a method to call the same method from the parent class.
+
+Explanation
+
+super is typically used in child class methods that override parent class methods.
+
+It allows the child class to reuse or extend the parent’s method behavior.
+
+Ways to use super:
+
+super (without arguments) → passes the same arguments received by the child method to the parent.
+
+super(args) → passes explicitly given arguments.
+
+super() (with empty parentheses) → calls parent method without passing any arguments.
+
+Example
+class Animal
+  def speak(sound)
+    "Animal makes a #{sound} sound."
+  end
+end
+
+class Dog < Animal
+  def speak(sound)
+    result = super   # calls Animal#speak with same argument
+    result + " Specifically, Dog barks!"
+  end
+end
+
+dog = Dog.new
+puts dog.speak("generic")  
+# => Animal makes a generic sound. Specifically, Dog barks!
+
+
+👉 Key Points:
+
+super calls the parent’s version of the method.
+
+Useful when you want to add extra functionality instead of completely replacing the parent method.
+
+Prevents code duplication.
+
+⚡ Pro tip (interview trap): If you don’t call super, only the child’s method runs, and the parent’s version is skipped.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+20. What are mixins and how do they differ from inheritance?
+
+Definition
+
+Mixins in Ruby are modules that contain methods, which can be included in classes to share functionality.
+
+They let you reuse code across multiple classes without using inheritance.
+
+Explanation
+
+Inheritance = a class gets behavior from a single parent class (class Child < Parent).
+
+Mixins = a class gets behavior from a module using include (for instance methods) or extend (for class methods).
+
+Ruby uses mixins instead of multiple inheritance (which can create conflicts).
+
+Mixins help keep code DRY (Don’t Repeat Yourself) and flexible.
+
+Example
+# Module (Mixin)
+module Walkable
+  def walk
+    "I can walk!"
+  end
+end
+
+module Swimmable
+  def swim
+    "I can swim!"
+  end
+end
+
+# Class using inheritance + mixins
+class Animal
+  def eat
+    "I can eat!"
+  end
+end
+
+class Dog < Animal
+  include Walkable   # add walk method
+  include Swimmable  # add swim method
+end
+
+dog = Dog.new
+puts dog.eat   # => I can eat! (from parent class)
+puts dog.walk  # => I can walk! (from Walkable mixin)
+puts dog.swim  # => I can swim! (from Swimmable mixin)
+
+
+👉 Key Differences:
+
+Feature	Inheritance	Mixins (Modules)
+Source	Class	Module
+Objects?	Can instantiate (via .new)	Cannot instantiate
+Purpose	Define "is-a" relationship	Share reusable behavior
+Ruby limitation	Only single inheritance allowed	Multiple modules can be mixed into a class
+Example	class Dog < Animal	class Dog; include Walkable; end
+
+👉 Key Point for Interview:
+
+Use inheritance when there is a clear “is-a” relationship (Dog is an Animal).
+
+Use mixins when you just want to share behavior across unrelated classes (Walkable, Swimmable).
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+21. What is a singleton method?
+
+Definition
+
+A singleton method in Ruby is a method that is defined for a single object (not for all instances of the class).
+
+Explanation
+
+Normally, when you define methods in a class, all objects of that class can use them.
+
+A singleton method is attached to just one specific object.
+
+Other objects of the same class won’t have access to that method.
+
+Useful for adding special behavior to a single object without affecting the entire class.
+
+Example
+class Animal
+end
+
+dog = Animal.new
+cat = Animal.new
+
+# Define a singleton method on dog only
+def dog.bark
+  "Woof! Woof!"
+end
+
+puts dog.bark   # => Woof! Woof!
+# puts cat.bark # => Error! (undefined method `bark` for cat)
+
+
+
+👉 Key Points:
+
+dog.bark works because bark is a singleton method on dog.
+
+cat.bark fails because cat doesn’t have that method.
+
+Internally, singleton methods are stored in the object’s eigenclass (singleton class).
+
+⚡ Bonus (advanced but often asked): You can also define class methods using singleton methods, since classes themselves are objects.
+
+class Animal
+end
+
+def Animal.info
+  "I am the Animal class"
+end
+
+puts Animal.info  # => I am the Animal class
+
+
+Here, info is a singleton method of the Animal class object.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+22. Explain how to create a class-level method.
+
+Definition
+
+A class-level method (also called a class method) is a method that is called on the class itself, not on its objects.
+
+Explanation
+
+There are two main ways to define class methods in Ruby:
+
+Using self.method_name inside the class
+
+The keyword self refers to the class when used in the class body.
+
+Defining a singleton method on the class
+
+Since classes are objects in Ruby, you can define a method directly on the class using def ClassName.method_name.
+
+Example
+class Calculator
+  # Way 1: Using self
+  def self.add(a, b)
+    a + b
+  end
+
+  # Way 2: Defining on the class name
+  def Calculator.multiply(a, b)
+    a * b
+  end
+end
+
+# Calling class-level methods
+puts Calculator.add(3, 4)      # => 7
+puts Calculator.multiply(3, 4) # => 12
+
+# These methods belong to the class itself, not its objects
+calc = Calculator.new
+# calc.add(3,4)  # => Error! undefined method for instance
+
+
+👉 Key Points:
+
+Class methods are called on the class itself, not on instances.
+
+They are often used for utility methods (e.g., .find, .all in ActiveRecord).
+
+Under the hood, they are singleton methods defined on the class object.
+
+⚡ Bonus tip for interviews: You can also group multiple class methods inside a class << self block:
+
+class Calculator
+  class << self
+    def subtract(a, b)
+      a - b
+    end
+
+    def divide(a, b)
+      a / b
+    end
+  end
+end
+
+puts Calculator.subtract(10, 3) # => 7
+puts Calculator.divide(10, 2)   # => 5
+
+
+This is just another way of writing multiple class methods more cleanly.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+23. What are virtual methods in Ruby?
+
+Definition
+
+In Ruby, virtual methods are the default methods that every object gets from the base classes (Object, Kernel, BasicObject). They are called “virtual” because you can override them in your own classes to change their behavior.
+
+Explanation
+
+Every Ruby class inherits from BasicObject → Object → Kernel.
+
+This means all objects already have some methods, like to_s, inspect, ==, etc.
+
+These are virtual methods because you don’t explicitly define them, but they exist.
+
+You can override them in your class to provide custom behavior.
+
+Example
+class Person
+  attr_accessor :name
+
+  def initialize(name)
+    @name = name
+  end
+
+  # Overriding the virtual method `to_s`
+  def to_s
+    "Person's name is #{@name}"
+  end
+end
+
+p = Person.new("Sunil")
+puts p.to_s   # => Person's name is Sunil
+
+
+👉 Here, to_s is a virtual method inherited from Object, and we overrode it to provide a custom string representation.
+
+Common Virtual Methods in Ruby
+
+to_s → returns a string representation of the object.
+
+inspect → returns a human-readable object description.
+
+==, !=, eql? → comparison methods.
+
+hash → used in hashing structures like Hash keys.
+
+👉 Key Point for Interview:
+
+Virtual methods = default inherited methods from base Ruby classes.
+
+They can be overridden to change how objects behave.
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+24. How do you prevent an object from being instantiated in Ruby?
+
+Definition
+
+In Ruby, you can prevent a class from being instantiated (i.e., stop objects from being created with .new) by making its new method private.
+
+Explanation
+
+Normally, objects are created using ClassName.new.
+
+If you make .new private, Ruby won’t allow creating instances directly.
+
+This technique is often used in utility classes or singleton patterns, where you only want class-level methods and no objects.
+
+Example 1 – Prevent Instantiation
+class Utility
+  private_class_method :new  # make 'new' private
+
+  def self.calculate(a, b)
+    a + b
+  end
+end
+
+# Trying to create object
+# Utility.new  # => Error: private method `new` called
+
+puts Utility.calculate(5, 10)  # => 15
+
+
+Here, Utility acts like a static class — you can only call class methods, not create objects.
+
+Example 2 – Singleton Pattern
+require 'singleton'
+
+class Logger
+  include Singleton   # ensures only one instance exists
+end
+
+logger1 = Logger.instance
+logger2 = Logger.instance
+
+puts logger1 == logger2   # => true (same object)
+# Logger.new  # => Error! new is private
+
+
+Here, including the Singleton module prevents instantiation with .new and enforces a single shared instance.
+
+👉 Key Points for Interview:
+
+Use private_class_method :new to prevent direct object creation.
+
+Use Singleton module if you want exactly one instance.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+25. Explain the concept of an object’s eigenclass in Ruby.
+
+Definition
+
+An eigenclass (also called singleton class or metaclass) in Ruby is a special hidden class that Ruby creates for every object. It stores methods that belong only to that specific object (like singleton methods).
+
+Explanation
+
+Every Ruby object has its own eigenclass, even if you never use it.
+
+When you define a singleton method on an object, Ruby actually stores that method inside the object’s eigenclass.
+
+The eigenclass sits between the object and its class in the method lookup chain.
+
+You can open an object’s eigenclass using class << object.
+
+Example 1 – Singleton Method and Eigenclass
+str = "hello"
+
+# Define a singleton method on str
+def str.shout
+  upcase + "!"
+end
+
+puts str.shout   # => HELLO!
+
+# Another string won’t have it
+another_str = "hi"
+# puts another_str.shout  # => Error (no method)
+
+# Behind the scenes, str.shout is stored in str's eigenclass
+
+
+Here, "hello" got a method shout, but "hi" did not, because the method lives in the eigenclass of str, not in String.
+
+Example 2 – Opening an Eigenclass
+class Dog
+end
+
+dog = Dog.new
+
+class << dog
+  def bark
+    "Woof!"
+  end
+end
+
+puts dog.bark  # => Woof!
+
+
+Here, we explicitly opened dog’s eigenclass and added a method.
+
+Key Points
+
+Eigenclass = hidden class Ruby attaches to objects.
+
+Stores singleton methods and class methods.
+
+Part of the method lookup chain (Ruby checks eigenclass first, then the class, then ancestors).
+
+Class methods are just singleton methods on the class object (since classes are also objects).
+
+👉 Interview tip:
+If asked “Where are class methods stored?” → Answer: In the eigenclass of the class object.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+

@@ -1,0 +1,339 @@
+38 . What is a block in Ruby?
+
+🔑 What is a Block in Ruby?
+
+A block in Ruby is a chunk of code enclosed within do...end or curly braces {...} that you can pass to a method for execution.
+
+Blocks are anonymous functions (they don’t have a name).
+
+They can take arguments.
+
+They are often used with iterators like each, map, etc.
+
+Two Syntax Styles
+
+Single-line block (using curly braces):
+
+[1, 2, 3].each { |n| puts n }
+
+
+Multi-line block (using do...end):
+
+[1, 2, 3].each do |n|
+  puts n
+end
+
+How Blocks Work
+
+When you call a method, you can pass a block to it.
+Inside the method, the block is executed with the yield keyword.
+
+Example with yield
+def greet
+  puts "Hello,"
+  yield   # executes the block
+  puts "Goodbye!"
+end
+
+greet { puts "Welcome to Ruby!" }
+# Output:
+# Hello,
+# Welcome to Ruby!
+# Goodbye!
+
+Blocks with Arguments
+def square
+  yield(5)   # pass 5 to the block
+end
+
+square { |num| puts num * num }
+# Output: 25
+
+Key Uses of Blocks
+
+Iteration (each, map, select)
+
+Resource management (File.open)
+
+Custom method behavior with yield
+
+✅ In short: A block is just a reusable chunk of code passed to methods, making Ruby expressive and elegant.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+39. Explain the difference between a block, a Proc, and a lambda.
+
+🔑 Difference Between Block, Proc, and Lambda
+1. Block
+Definition
+
+A block is an anonymous chunk of code enclosed in {} or do...end that you pass to a method.
+
+Explanation
+
+A block is not an object (unlike Procs and lambdas).
+
+Only one block can be passed to a method.
+
+Blocks are executed inside a method with yield.
+
+Example
+def say_hello
+  yield("Ruby")  # execute block
+end
+
+say_hello { |name| puts "Hello, #{name}!" }
+# Output: Hello, Ruby!
+
+2. Proc
+Definition
+
+A Proc (short for procedure) is an object that represents a block of code.
+
+Explanation
+
+Created using Proc.new or proc.
+
+Can be stored in variables, passed around, and reused.
+
+Doesn’t care about the exact number of arguments (extra ones are ignored, missing ones are nil).
+
+Example
+my_proc = Proc.new { |x, y| puts "x=#{x}, y=#{y}" }
+
+my_proc.call(10)        # x=10, y=
+my_proc.call(10, 20)    # x=10, y=20
+
+3. Lambda
+Definition
+
+A lambda is a special kind of Proc with stricter rules.
+
+Explanation
+
+Created with -> {} or lambda {}.
+
+Strict about arguments (number of arguments must match).
+
+return inside lambda exits only from the lambda, not the whole method.
+
+Acts more like a method.
+
+Example
+my_lambda = ->(x, y) { puts "x=#{x}, y=#{y}" }
+
+# my_lambda.call(10)    # Error: wrong number of arguments
+my_lambda.call(10, 20)  # x=10, y=20
+
+⚖️ Key Differences Table
+Feature Block Proc  Lambda
+Object? ❌ Not an object ✅ Yes (instance of Proc)  ✅ Yes (instance of Proc)
+How created?  {} or do...end  Proc.new or proc  -> {} or lambda {}
+Arguments Loose (extra ignored, missing = nil)  Loose Strict (must match exactly)
+Return behavior Returns from enclosing method Returns from enclosing method Returns only from lambda itself
+Usage Passed implicitly to methods  Explicitly reusable Method-like behavior
+
+✅ In simple terms:
+
+Use a block for short, inline code (iteration, each).
+
+Use a Proc when you want to reuse blocks as objects.
+
+Use a lambda when you want strict argument handling and method-like return behavior.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+40 . How do you pass a block to a method?
+
+Definition
+
+In Ruby, you can pass a block to a method by writing code inside {} or do...end after the method call.
+Inside the method, you can execute the block with:
+
+yield (implicit way)
+
+&block parameter (explicit way)
+
+1. Using yield (Implicit Block Passing)
+
+If a method uses yield, Ruby automatically executes the block passed to it.
+
+def greet
+  puts "Hello!"
+  yield   # runs the block
+  puts "Goodbye!"
+end
+
+greet { puts "Welcome to Ruby!" }
+# Output:
+# Hello!
+# Welcome to Ruby!
+# Goodbye!
+
+
+➡️ Here, the block { puts "Welcome to Ruby!" } is implicitly passed to greet.
+
+2. Using &block (Explicit Block Parameter)
+
+You can declare a method parameter with &block.
+This converts the block into a Proc object, so you can call it with .call.
+
+def greet(&block)
+  puts "Hello!"
+  block.call  # execute block
+  puts "Goodbye!"
+end
+
+greet { puts "Welcome to Ruby with &block!" }
+# Output:
+# Hello!
+# Welcome to Ruby with &block!
+# Goodbye!
+
+
+➡️ Here, the block is passed explicitly as a parameter.
+
+3. Passing a Proc as a Block
+
+Since & converts between a block and a Proc, you can also pass a Proc object as a block.
+
+def greet(&block)
+  block.call
+end
+
+my_proc = Proc.new { puts "Hello from Proc!" }
+greet(&my_proc)
+# Output: Hello from Proc!
+
+
+✅ Summary:
+
+Use yield if you only expect one block and don’t need to store it.
+
+Use &block if you want more flexibility (store, pass, or reuse the block).
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+41 . How can you convert a block to a Proc?
+
+Definition
+
+A block is not an object, but a Proc is.
+You can convert a block into a Proc by prefixing a method parameter with &.
+
+Explanation
+
+When you write &block in a method’s parameter list:
+
+The block passed to the method is automatically converted into a Proc object.
+
+You can then call it using block.call.
+
+This makes the block reusable like any other object.
+
+Example 1: Converting a Block to a Proc
+def greet(&block)   # &block converts block → Proc
+  puts "Hello!"
+  block.call        # Call the Proc
+  puts "Goodbye!"
+end
+
+greet { puts "This is a block converted to Proc!" }
+# Output:
+# Hello!
+# This is a block converted to Proc!
+# Goodbye!
+
+Example 2: Reusing the Proc
+def execute_block(&block)
+  puts "Running block twice:"
+  block.call
+  block.call
+end
+
+execute_block { puts "Ruby block as Proc!" }
+# Output:
+# Running block twice:
+# Ruby block as Proc!
+# Ruby block as Proc!
+
+Example 3: Passing an Existing Proc as a Block
+
+Since & works both ways (block ⇄ Proc), you can also pass a Proc back as a block.
+
+my_proc = Proc.new { puts "Hello from Proc!" }
+
+def run(&block)
+  block.call
+end
+
+run(&my_proc)  # Pass Proc as block
+# Output: Hello from Proc!
+
+
+✅ In short:
+
+Use &block in method definition → converts block to Proc.
+
+Use &proc_object in method call → converts Proc back to block.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+42. Explain arity in the context of Procs and lambdas.
+
+Definition
+
+Arity means the number of arguments a block, Proc, or lambda expects.
+
+Explanation
+
+In Ruby, Procs and lambdas handle arity differently:
+
+Proc
+
+Has lenient arity.
+
+If you pass fewer arguments, missing ones become nil.
+
+If you pass more arguments, the extra ones are ignored.
+
+Lambda
+
+Has strict arity.
+
+If you pass the wrong number of arguments, Ruby raises an ArgumentError (just like a normal method).
+
+Examples
+1. Proc (Lenient Arity)
+my_proc = Proc.new { |x, y| puts "x=#{x}, y=#{y}" }
+
+my_proc.call(10)       # x=10, y=        (y = nil)
+my_proc.call(10, 20)   # x=10, y=20
+my_proc.call(10, 20, 30) # x=10, y=20    (extra arg ignored)
+
+2. Lambda (Strict Arity)
+my_lambda = ->(x, y) { puts "x=#{x}, y=#{y}" }
+
+# my_lambda.call(10)       # Error: wrong number of arguments (given 1, expected 2)
+my_lambda.call(10, 20)   # x=10, y=20
+# my_lambda.call(10, 20, 30) # Error: wrong number of arguments (given 3, expected 2)
+
+✅ Key Difference in Arity
+Feature Proc (Lenient)  Lambda (Strict)
+Missing args  Becomes nil Raises ArgumentError
+Extra args  Ignored Raises ArgumentError
+Behavior  Flexible, forgiving Method-like, strict
+
+👉 In short:
+
+Proc = relaxed arity → ignores or fills missing arguments with nil.
+
+Lambda = strict arity → enforces exact argument count, like methods.

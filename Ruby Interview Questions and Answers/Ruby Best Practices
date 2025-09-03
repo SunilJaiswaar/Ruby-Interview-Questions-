@@ -1,0 +1,428 @@
+63. How do you optimize Ruby code for better performance?
+
+Definition
+
+Optimizing Ruby code means making it run faster, use less memory, and scale efficiently without changing its functionality.
+
+Explanation
+
+Ruby is expressive but can be slower than some other languages, so optimization often involves:
+
+Reducing unnecessary computations
+
+Using efficient data structures
+
+Minimizing database queries
+
+Leveraging built-in methods
+
+Avoiding memory-heavy operations
+
+Common Optimization Techniques
+1️⃣ Use Efficient Iteration
+# Slow
+sum = 0
+[1,2,3,4,5].each { |n| sum += n }
+
+# Faster
+sum = [1,2,3,4,5].sum
+
+
+Built-in methods are usually optimized in C.
+
+2️⃣ Avoid Unnecessary Object Creation
+# Slow: creates new string each iteration
+5.times { puts "Hello " + "World" }
+
+# Faster: use interpolation
+5.times { puts "Hello World" }
+
+3️⃣ Use Symbols Instead of Strings for Keys
+# Slower
+user = { "name" => "Sunil" }
+
+# Faster
+user = { name: "Sunil" }
+
+
+Symbols are immutable and reused, saving memory.
+
+4️⃣ Memoization
+def expensive_calculation
+  @result ||= heavy_computation
+end
+
+
+Stores the result so it doesn’t recompute every time.
+
+5️⃣ Optimize Database Queries in Rails
+
+Use select to fetch only needed columns
+
+Use includes or eager_load to avoid N+1 queries
+
+# N+1 problem
+users.each { |u| puts u.posts.count }
+
+# Optimized
+users.includes(:posts).each { |u| puts u.posts.size }
+
+6️⃣ Use Lazy Enumerators for Large Collections
+(1..1_000_000).lazy.select(&:even?).first(10)
+
+
+Processes only needed elements instead of the whole array.
+
+7️⃣ Profile Code with Benchmarking
+require 'benchmark'
+
+Benchmark.bm do |x|
+  x.report("each:") { (1..100_000).each { |n| n*2 } }
+  x.report("map:")  { (1..100_000).map { |n| n*2 } }
+end
+
+
+Helps identify slow spots.
+
+✅ Summary
+
+Use built-in methods and efficient data structures.
+
+Avoid unnecessary object creation and recomputation (memoization).
+
+Optimize database queries and use eager loading.
+
+Use symbols instead of strings where possible.
+
+Profile code with Benchmark or ruby-prof.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+64. What are some best practices for writing clean and maintainable Ruby code?
+
+Definition
+
+Clean and maintainable code is code that is easy to read, understand, modify, and extend without introducing bugs.
+
+Explanation
+
+Ruby emphasizes readability and simplicity. Following best practices ensures your code:
+
+Follows conventions
+
+Avoids unnecessary complexity
+
+Can be easily tested and debugged
+
+Is scalable and collaborator-friendly
+
+Key Best Practices
+1️⃣ Follow Ruby Style Guide
+
+Use snake_case for variables and methods.
+
+Use CamelCase for classes and modules.
+
+Keep line length ≤ 80–100 characters.
+
+Example:
+
+class UserAccount
+  def full_name
+    "#{first_name} #{last_name}"
+  end
+end
+
+2️⃣ Keep Methods Short and Focused
+
+Each method should do one thing only.
+
+Example:
+
+# Bad: too many responsibilities
+def process_user(user)
+  send_email(user)
+  save_to_db(user)
+  log_activity(user)
+end
+
+# Good: single responsibility
+def send_welcome_email(user); end
+def save_user(user); end
+def log_user_activity(user); end
+
+3️⃣ Use Meaningful Names
+
+Names should describe purpose clearly.
+
+# Bad
+def c(u); end
+
+# Good
+def calculate_discount(user); end
+
+4️⃣ DRY Principle (Don’t Repeat Yourself)
+
+Avoid duplicate code by extracting reusable methods or modules.
+
+Use concerns, helpers, and mixins in Rails.
+
+5️⃣ Favor Composition Over Inheritance
+
+Use modules and mixins for shared behavior instead of deep inheritance hierarchies.
+
+6️⃣ Use Built-in Ruby Methods
+
+Ruby has many optimized built-in methods for arrays, hashes, strings, etc.
+
+# Bad
+sum = 0
+[1,2,3].each { |n| sum += n }
+
+# Good
+sum = [1,2,3].sum
+
+7️⃣ Handle Exceptions Gracefully
+
+Use rescue blocks only where needed.
+
+Avoid empty rescue that hides bugs.
+
+begin
+  file = File.read("data.txt")
+rescue Errno::ENOENT => e
+  puts "File not found: #{e.message}"
+end
+
+8️⃣ Write Tests
+
+Ensures code is reliable and maintainable.
+
+Follow TDD or BDD practices with Minitest or RSpec.
+
+9️⃣ Keep Code Modular and Organized
+
+Organize classes, modules, and concerns logically.
+
+Follow Rails conventions for models, controllers, views, and helpers.
+
+1️⃣0️⃣ Comment Wisely
+
+Use comments only when necessary to explain “why”, not “what”.
+
+# Good: explains reason
+# Using eager_load to prevent N+1 query
+User.includes(:posts).each { |u| puts u.posts.count }
+
+✅ Summary
+
+Follow Ruby style guide and Rails conventions.
+
+Keep methods short, names meaningful, and code DRY.
+
+Favor composition, use built-in methods, handle exceptions, and write tests.
+
+Maintain modular, readable, and maintainable code.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+65. How do you manage different versions of Ruby on the same system?
+
+Definition
+
+Managing Ruby versions allows you to switch between different Ruby interpreters on the same machine, ensuring compatibility with various projects or Rails applications.
+
+Explanation
+
+Different projects may require different Ruby versions.
+
+Version managers let you install, switch, and isolate Ruby versions easily.
+
+Popular Ruby version managers:
+
+RVM (Ruby Version Manager)
+
+rbenv
+
+asdf (multi-language version manager)
+
+1️⃣ Using RVM
+
+Install RVM:
+
+\curl -sSL https://get.rvm.io | bash -s stable
+source ~/.rvm/scripts/rvm
+
+
+Install a Ruby version:
+
+rvm install 3.2.0
+
+
+Use a specific Ruby version:
+
+rvm use 3.2.0
+
+
+Set default Ruby version globally:
+
+rvm use 3.2.0 --default
+
+
+Project-specific Ruby version:
+
+Create a .ruby-version file in the project:
+
+3.2.0
+
+
+RVM will automatically switch to that version when you enter the project directory.
+
+2️⃣ Using rbenv
+
+Install rbenv:
+
+# Ubuntu
+sudo apt install rbenv
+
+
+Install ruby-build plugin (for installing Ruby versions):
+
+git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+
+
+Install a Ruby version:
+
+rbenv install 3.2.0
+rbenv global 3.2.0   # set default
+rbenv local 3.1.4    # project-specific
+
+
+Check Ruby version:
+
+ruby -v
+
+3️⃣ Using asdf
+
+Install asdf:
+
+git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.13.1
+
+
+Add Ruby plugin:
+
+asdf plugin add ruby
+asdf install ruby 3.2.0
+asdf global ruby 3.2.0
+asdf local ruby 3.1.4
+
+
+global → default Ruby for all projects
+
+local → Ruby for specific project
+
+Benefits of Using Version Managers
+
+Run multiple Ruby versions on one system.
+
+Keep projects isolated with specific versions.
+
+Easily upgrade or rollback Ruby versions.
+
+Avoid conflicts with system Ruby.
+
+✅ Summary
+
+RVM, rbenv, and asdf are popular Ruby version managers.
+
+Use .ruby-version or local/global commands to manage project-specific and system-wide Ruby versions.
+
+Version managers prevent compatibility issues across different Rails projects.
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+66. What is pair programming and how does it fit with Ruby development?
+
+Definition
+
+Pair programming is a software development technique where two developers work together on the same code at one workstation.
+
+Driver: Writes the code.
+
+Observer (or Navigator): Reviews, suggests improvements, and thinks ahead.
+
+Explanation
+
+Enhances code quality, knowledge sharing, and collaboration.
+
+Fits naturally with Ruby and Rails because:
+
+Ruby encourages readable, maintainable, and expressive code.
+
+Rails projects often involve rapid development, where real-time feedback is valuable.
+
+Pairing helps catch bugs early and improves design decisions.
+
+Key Benefits:
+
+Reduces errors and bugs
+
+Encourages learning and mentorship
+
+Increases team consistency and code quality
+
+Promotes best practices, especially in Ruby/Rails projects
+
+Example Scenario in Rails
+
+Two developers are working on a user authentication feature:
+
+Driver: Implements User model and controller actions.
+
+Observer: Suggests using Devise gem for authentication and ensures TDD with RSpec tests.
+
+Together, they complete the feature faster and with fewer bugs.
+
+Pair Programming Practices
+
+Rotate roles frequently — ensures shared knowledge and reduces fatigue.
+
+Use remote pairing tools for distributed teams (e.g., Tuple, Visual Studio Live Share).
+
+Communicate continuously — discuss design decisions, refactoring, and code clarity.
+
+Follow TDD/BDD — write tests together in RSpec or Minitest.
+
+✅ Summary
+
+Pair programming = two developers working together on one task.
+
+Roles: Driver (writes code) and Observer/Navigator (reviews and guides).
+
+Fits Ruby/Rails development because it improves code quality, collaboration, and learning.
+
+Encourages best practices, reduces bugs, and speeds up feature delivery.
+
+

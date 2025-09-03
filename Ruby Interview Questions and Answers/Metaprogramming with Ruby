@@ -1,0 +1,333 @@
+79. What is reflection in Ruby and how do you use it?
+
+📖 Definition
+
+Reflection in Ruby is the ability of a program to examine and modify itself at runtime — like checking an object’s class, its methods, or even dynamically calling methods.
+
+📝 Explanation in Simple Terms
+
+Reflection means Ruby can “look at itself in the mirror”.
+
+You can ask objects:
+
+“What class are you?” (obj.class)
+
+“What methods do you have?” (obj.methods)
+
+“Do you respond to this method?” (obj.respond_to?(:method_name))
+
+You can also call methods dynamically without knowing their names ahead of time (send, public_send).
+
+This makes Ruby very flexible for building things like frameworks (Rails uses reflection heavily).
+
+💻 Example
+class Person
+  def greet
+    "Hello!"
+  end
+end
+
+p = Person.new
+
+# Reflection examples:
+puts p.class               # => Person
+puts p.methods.include?(:greet)  # => true
+puts p.respond_to?(:greet) # => true
+
+# Dynamic method call using reflection:
+puts p.send(:greet)        # => "Hello!"
+
+
+👉 Here:
+
+p.class tells us the object’s class.
+
+p.methods lists all methods.
+
+p.respond_to?(:greet) checks if greet exists.
+
+p.send(:greet) calls greet dynamically (useful when method name comes from user input or configuration).
+
+🎯 Key Takeaways
+
+Reflection = Ruby’s ability to inspect and manipulate objects/methods at runtime.
+
+Common reflection methods: .class, .methods, .respond_to?, .send.
+
+Rails uses reflection internally (e.g., auto-detecting model attributes from the database).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+80. How does Ruby handle dynamic method invocation?
+
+📖 Definition
+
+Dynamic method invocation in Ruby means calling methods at runtime when the method name is not known until the program is running. Ruby provides special methods (send, public_send, method, and define_method) to achieve this.
+
+📝 Explanation in Simple Terms
+
+Instead of calling methods directly like obj.my_method, Ruby lets you store a method name in a variable and call it dynamically.
+
+Useful when:
+
+Method names come from user input.
+
+You want flexible APIs (Rails uses this for dynamic finders like User.find_by_name).
+
+You’re writing metaprogramming code.
+
+Key Ways:
+
+send → Calls any method (public or private).
+
+public_send → Calls only public methods (safer).
+
+method(:name).call → Gets a Method object and executes it.
+
+define_method → Dynamically creates new methods in a class or module.
+
+💻 Example
+class Calculator
+  def add(a, b)
+    a + b
+  end
+
+  private
+  def secret
+    "shh..."
+  end
+end
+
+calc = Calculator.new
+
+# 1. Call a method dynamically using send
+puts calc.send(:add, 5, 3)       # => 8
+
+# 2. public_send (cannot call private methods)
+puts calc.public_send(:add, 10, 2)  # => 12
+# puts calc.public_send(:secret)    # => error (private method)
+
+# 3. Using method objects
+m = calc.method(:add)
+puts m.call(7, 4)  # => 11
+
+# 4. define_method (create methods dynamically)
+class Dynamic
+  define_method(:greet) do |name|
+    "Hello, #{name}"
+  end
+end
+
+puts Dynamic.new.greet("Ruby")   # => "Hello, Ruby"
+
+🎯 Key Takeaways
+
+Dynamic method invocation = calling methods when their names are known only at runtime.
+
+Methods: send, public_send, method, define_method.
+
+Rails relies on this heavily → e.g., User.find_by_email("x@test.com") is not predefined; it’s dynamically handled by ActiveRecord.
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+81. Describe how to use method_missing for handling undefined methods.
+
+📖 Definition
+
+In Ruby, method_missing is a special hook method that gets called when you try to call a method that doesn’t exist on an object.
+You can override method_missing in your class to define custom behavior for undefined methods.
+
+📝 Explanation in Simple Terms
+
+Normally, calling a method that doesn’t exist raises a NoMethodError.
+
+But if you override method_missing, Ruby will run your custom code instead.
+
+This is useful for:
+
+Dynamic finders in Rails (User.find_by_name)
+
+DSLs (Domain-Specific Languages)
+
+Creating flexible APIs
+
+⚠️ Important: Always also override respond_to_missing? to keep consistency (.respond_to? should return true if you handle it in method_missing).
+
+💻 Example
+class DynamicGreeter
+  def method_missing(method_name, *args, &block)
+    if method_name.to_s.start_with?("greet_")
+      person = method_name.to_s.split("_").last.capitalize
+      "Hello, #{person}!"
+    else
+      super   # raise NoMethodError for truly unknown methods
+    end
+  end
+
+  def respond_to_missing?(method_name, include_private = false)
+    method_name.to_s.start_with?("greet_") || super
+  end
+end
+
+greeter = DynamicGreeter.new
+
+puts greeter.greet_ruby     # => "Hello, Ruby!"
+puts greeter.greet_world    # => "Hello, World!"
+puts greeter.respond_to?(:greet_python)  # => true
+puts greeter.unknown_method # => NoMethodError
+
+🎯 Key Takeaways
+
+method_missing lets you handle undefined methods dynamically.
+
+Always pair with respond_to_missing? for correctness.
+
+Commonly used in Rails ActiveRecord dynamic finders:
+
+User.find_by_email("test@example.com")
+
+User.find_or_create_by_name("Sunil")
+These methods aren’t defined explicitly — Rails catches them with method_missing and builds SQL queries dynamically.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+82. Explain the use of OpenStruct as opposed to a Hash.
+
+📖 Definition
+
+Hash → A built-in Ruby collection that stores key–value pairs.
+
+OpenStruct → A Ruby standard library class (require 'ostruct') that lets you create objects with arbitrary attributes, behaving like a flexible data structure.
+
+📝 Explanation in Simple Terms
+
+With a Hash, you access values using keys (hash[:key]).
+
+With an OpenStruct, you access values like object attributes (obj.key).
+
+Use Hash when:
+
+You need performance (faster, lighter).
+
+You don’t care about dot-style access.
+
+Use OpenStruct when:
+
+You want cleaner syntax with dot-notation.
+
+You’re dealing with dynamic attributes.
+
+Readability matters more than raw speed.
+
+⚠️ Downside: OpenStruct is slower and consumes more memory than a Hash.
+
+💻 Example
+require 'ostruct'
+
+# Using Hash
+person_hash = { name: "Alice", age: 30 }
+puts person_hash[:name]   # => "Alice"
+
+# Using OpenStruct
+person_struct = OpenStruct.new(name: "Alice", age: 30)
+puts person_struct.name   # => "Alice"
+puts person_struct.age    # => 30
+
+# Adding new attribute dynamically
+person_struct.city = "Mumbai"
+puts person_struct.city   # => "Mumbai"
+
+🎯 Key Takeaways
+
+Hash: Fast, lightweight, access with hash[:key].
+
+OpenStruct: More object-like, dot-notation (obj.key), flexible but slower.
+
+Best used for quick prototypes, JSON-like objects, API responses, or small configs.
+
+Avoid OpenStruct in performance-critical code (use plain Hash or Struct instead).
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+83. What are metaclasses in Ruby?
+
+
+📖 Definition
+
+A metaclass (also called a singleton class or eigenclass) in Ruby is a hidden, anonymous class that Ruby creates per object to hold methods that are defined only on that single object.
+
+📝 Explanation in Simple Terms
+
+In Ruby, everything is an object.
+
+Normally, methods belong to a class (e.g., String, User).
+
+But if you define a method only for one specific object, Ruby stores it inside a special invisible class → the metaclass.
+
+This allows:
+
+Singleton methods (methods only one object has).
+
+Class methods (since classes themselves are objects, their class methods are stored in the class’s metaclass).
+
+Think of the metaclass as a backpack each object carries to store its special methods.
+
+💻 Example
+str = "hello"
+
+# Define a singleton method only for this string object
+def str.shout
+  upcase + "!!!"
+end
+
+puts str.shout        # => "HELLO!!!"
+
+# Another string does NOT have this method
+another = "world"
+# another.shout       # => NoMethodError
+
+# The method `shout` lives in str's metaclass
+puts str.singleton_class.instance_methods(false) 
+# => [:shout]
+
+Example with class methods (since classes are objects too):
+class Person
+end
+
+def Person.species
+  "Homo sapiens"
+end
+
+puts Person.species  # => "Homo sapiens"
+puts Person.singleton_class.instance_methods(false)
+# => [:species]
+
+🎯 Key Takeaways
+
+A metaclass is a hidden class Ruby attaches to each object.
+
+Stores singleton methods (methods unique to one object).
+
+Class methods are just singleton methods defined on the class’s metaclass.
+
+Rails uses metaclasses heavily for things like dynamic finders (User.find_by_name) and DSLs (belongs_to, has_many).
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
